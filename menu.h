@@ -3,6 +3,6 @@
 
 void mostrarMenu(void);
 int leerOpcion(void);
-void mostrarInstrucciones(void);
+void mostrarPuntuaciones(void);
 
 #endif

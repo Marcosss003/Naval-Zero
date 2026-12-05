@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "menu.h"
+#include "tablero.h"
 
 int main(void)
 {
@@ -13,11 +14,11 @@ int main(void)
         switch (opcion)
         {
             case 1:
-                printf("\nIniciando partida...\n");
+                iniciarPartida();
                 break;
 
             case 2:
-                mostrarInstrucciones();
+                mostrarPuntuaciones();
                 break;
 
             case 3:

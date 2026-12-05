@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "menu.h"ç
+#include "menu.h"
 
 void mostrarMenu(void)
 {
@@ -7,10 +7,13 @@ void mostrarMenu(void)
     printf("            NAVAL ZERO\n");
     printf("           Version 0.1.0\n");
     printf("==================================\n");
+
     printf("\n          MENU PRINCIPAL\n\n");
+
     printf("    [1] Jugar\n");
-    printf("    [2] Instrucciones\n");
+    printf("    [2] Mejores puntuaciones\n");
     printf("    [3] Salir\n");
+
     printf("\n==================================\n");
     printf("Selecciona una opcion: ");
 }
@@ -53,20 +56,14 @@ int leerOpcion(void)
     }
 }
 
-void mostrarInstrucciones(void)
+void mostrarPuntuaciones(void)
 {
     printf("\n==================================\n");
-    printf("          INSTRUCCIONES\n");
-    printf("==================================\n\n");
+    printf("       MEJORES PUNTUACIONES\n");
+    printf("==================================\n");
 
-    printf("1. La partida enfrenta a dos jugadores.\n");
-    printf("2. Cada jugador dispone de un tablero de 12x12.\n");
-    printf("3. Cada jugador cuenta con seis barcos.\n");
-    printf("4. Los jugadores disparan por turnos.\n");
-    printf("5. El objetivo es hundir la flota enemiga.\n");
-    printf("6. Gana quien destruya todos los barcos rivales.\n");
+    printf("\nFuncion no disponible en esta version.\n");
 
-    printf("\n==================================\n");
-    printf("Pulsa ENTER para volver al menu principal...");
+    printf("\nPulsa ENTER para volver al menu principal...");
     getchar();
 }
