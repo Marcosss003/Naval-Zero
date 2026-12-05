@@ -123,28 +123,6 @@ gcc -Wall -Wextra -std=c17 main.c menu.c tablero.c -o NavalZero.exe
 .\NavalZero.exe
 ```
 
-## 📸 Capturas de pantalla
-
-### Menú principal
-
-![Menu principal](capturas/01_menu_principal.png)
-
-### Inicialización de partida
-
-![Tableros](capturas/02_tableros.png)
-
-### Mejores puntuaciones
-
-![Puntuaciones](capturas/03_puntuaciones.png)
-
-### Validación de entradas
-
-![Validacion](capturas/04_validacion.png)
-
-### Finalización del programa
-
-![Salida](capturas/05_salida.png)
-
 ## 📐 Diseño algorítmico
 
 El funcionamiento del programa se ha diseñado mediante seis
