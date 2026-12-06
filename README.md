@@ -1,194 +1,113 @@
 
 # ⚓ NAVAL ZERO
 
-![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.0--dev-blue)
 ![Language](https://img.shields.io/badge/language-C17-orange)
-![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
+![Platform](https://img.shields.io/badge/platform-PC%20%26%20Android-lightgrey)
 ![Status](https://img.shields.io/badge/status-In%20Development-yellow)
+![Studio](https://img.shields.io/badge/studio-Magasa%20Interactive-black)
 
-## 📖 Descripción
+## 🎮 About NAVAL ZERO
 
-**NAVAL ZERO** es un videojuego de estrategia naval inspirado en el
-clásico juego de hundir la flota, desarrollado íntegramente en lenguaje C.
+NAVAL ZERO es un videojuego independiente de estrategia naval
+desarrollado por Magasa Interactive.
 
-El proyecto nace como una actividad académica de la asignatura
-Fundamentos de Programación de la Universidad Internacional de La Rioja
-(UNIR), con el objetivo de evolucionar progresivamente hacia un
-videojuego independiente con identidad propia.
+Inspirado en el clásico juego de hundir la flota, combina estrategia,
+táctica y una estética retro basada en radares y terminales militares.
 
-La versión 0.1.0 establece las bases de su arquitectura modular,
-su interfaz de consola y su sistema de representación de tableros.
+El proyecto está desarrollado íntegramente en lenguaje C y se encuentra
+actualmente en desarrollo.
 
-## 👨‍💻 Autor
+## 👨‍💻 Development Team
 
-- **Desarrollador:** Marcos Saenz Garcia
-- **Estudio:** Magasa Interactive
-- **Proyecto:** NAVAL ZERO
-- **Versión:** 0.1.0
-- **Fecha:** 06/12/2026
-- **GitHub:** [Marcosss003](https://github.com/Marcosss003)
+- **Developer:** Marcos Saenz Garcia
+- **Studio:** Magasa Interactive
+- **Publisher:** Magasa Interactive
 
-## 🎮 Características actuales
+## 🚢 Planned Features
 
-- Menú principal interactivo.
-- Validación de entradas del usuario.
-- Dos tableros independientes de 12 × 12 casillas.
-- Colocación de seis barcos por jugador.
-- Representación visual mediante caracteres.
-- Distribución fija de las flotas.
-- Navegación entre las opciones del menú.
-- Arquitectura modular.
-- Diseño algorítmico del sistema de combate.
+- Combate naval estratégico por turnos.
+- Colocación manual y aleatoria de embarcaciones.
+- Inteligencia artificial con diferentes dificultades.
+- Multijugador local.
+- Interfaz gráfica 2D.
+- Estética retro militar.
+- Música y efectos sonoros.
+- Estadísticas de partidas.
+- Compatibilidad con PC y Android.
+- Idiomas español e inglés.
 
-El combate y el sistema de puntuaciones todavía no están implementados
-en esta versión.
+## 🛠️ Technology
 
-## 🚢 Composición de la flota
+- C17
+- raylib (planned)
+- GCC
+- GDB
+- Visual Studio Code
+- Git & GitHub
+- Android SDK & NDK (planned)
 
-| Embarcación | Cantidad por jugador | Longitud | Símbolo |
-|-------------|----------------------|----------|---------|
-| Portaviones | 1 | 4 casillas | P |
-| Crucero | 2 | 3 casillas | C |
-| Patrullero | 3 | 2 casillas | T |
-| Agua | — | — | ~ |
-
-Cada jugador dispone de 144 casillas, de las cuales 16 están
-ocupadas por embarcaciones y 128 corresponden a agua.
-
-## 🛠️ Tecnologías utilizadas
-
-- Lenguaje C (estándar C17).
-- GCC.
-- GDB.
-- Visual Studio Code.
-- MSYS2 UCRT64.
-- Git y GitHub.
-- Draw.io.
-
-## 📂 Estructura del proyecto
+## 📂 Project Structure
 
 ```text
 Naval-Zero/
-│
 ├── main.c
 ├── menu.c
 ├── menu.h
 ├── tablero.c
 ├── tablero.h
-│
-├── capturas/
-├── diagramas/
-├── documentacion/
-│
 ├── .gitignore
 └── README.md
 ```
 
-## 🧩 Arquitectura modular
-
-| Módulo | Responsabilidad |
-|--------|-----------------|
-| main | Control del flujo principal del programa |
-| menu | Interfaz, navegación y validación de entradas |
-| tablero | Inicialización, colocación y visualización de las flotas |
-
-La separación de responsabilidades facilita el mantenimiento,
-la reutilización del código y la incorporación de nuevas funcionalidades.
-
-## ⚙️ Compilación y ejecución
-
-### Requisitos
-
-- Compilador GCC.
-- Terminal compatible con Windows.
-- Git, si se desea clonar el repositorio.
-
-### Clonar el repositorio
-
-```bash
-git clone https://github.com/Marcosss003/Naval-Zero.git
-cd Naval-Zero
-```
-
-El acceso al repositorio requiere autorización mientras sea privado.
-
-### Compilar
+## ⚙️ Build & Run
 
 ```bash
 gcc -Wall -Wextra -std=c17 main.c menu.c tablero.c -o NavalZero.exe
 ```
 
-### Ejecutar desde PowerShell
-
 ```powershell
 .\NavalZero.exe
 ```
 
-## 📐 Diseño algorítmico
+## 🗺️ Development Roadmap
 
-El funcionamiento del programa se ha diseñado mediante seis
-diagramas de flujo.
+| Version | Milestone | Status |
+|---------|-----------|--------|
+| v0.1.0 | Initial prototype | Completed |
+| v0.2.0 | Complete combat system | In development |
+| v0.3.0 | Artificial intelligence | Planned |
+| v0.4.0 | 2D graphical interface | Planned |
+| v0.5.0 | Music and sound effects | Planned |
+| v0.6.0 | Statistics and difficulty levels | Planned |
+| v0.7.0 | Languages and settings | Planned |
+| v0.8.0 | Cross-platform integration | Planned |
+| v0.9.0 | Beta testing and optimization | Planned |
+| v1.0.0 | Commercial release | Planned |
 
-| Diagrama | Visualización |
-|----------|---------------|
-| Programa principal | [Ver diagrama](diagramas/01_programa_principal.svg) |
-| Menú principal | [Ver diagrama](diagramas/02_menu_principal.svg) |
-| Inicialización de partida | [Ver diagrama](diagramas/03_inicializacion_partida.svg) |
-| Colocación de barcos | [Ver diagrama](diagramas/04_colocacion_barcos.svg) |
-| Turnos y disparos | [Ver diagrama](diagramas/05_turnos_disparos.svg) |
-| Comprobación de victoria | [Ver diagrama](diagramas/06_comprobacion_victoria.svg) |
+## 🌐 Planned Platforms
 
-Los archivos originales editables en formato Draw.io se encuentran
-en la carpeta `diagramas`.
+- Steam
+- itch.io
+- Google Play
 
-Los diagramas de turnos, disparos y victoria representan funcionalidades
-previstas para futuras versiones.
+## 📌 Development Status
 
-## 🧪 Pruebas de funcionamiento
+NAVAL ZERO is currently under active development.
 
-- [x] Compilación del programa.
-- [x] Visualización del menú principal.
-- [x] Inicialización de ambos tableros.
-- [x] Colocación de las flotas.
-- [x] Validación de opciones incorrectas.
-- [x] Navegación entre las opciones.
-- [x] Finalización del programa.
+Features, platforms and release plans may change during development.
 
-## 🗺️ Roadmap
+## 🔒 Copyright
 
-| Versión | Objetivo | Estado |
-|---------|----------|--------|
-| 0.1.0 | Versión académica inicial | Completada |
-| 0.2.0 | Sistema de combate en consola | Pendiente |
-| 0.3.0 | Inteligencia artificial | Pendiente |
-| 0.4.0 | Interfaz gráfica 2D con raylib | Pendiente |
-| 0.5.0 | Sonido y efectos | Pendiente |
-| 0.6.0 | Estadísticas y dificultades | Pendiente |
-| 0.9.0 | Versión beta | Pendiente |
-| 1.0.0 | Lanzamiento oficial | Pendiente |
+Copyright © 2026 Marcos Saenz Garcia & Magasa Interactive.
 
-La planificación podrá modificarse según las necesidades del desarrollo.
+All rights reserved.
 
-## 🎯 Visión del proyecto
-
-NAVAL ZERO pretende evolucionar hacia un videojuego de estrategia
-naval con una estética retro inspirada en los radares y terminales
-militares, manteniendo el lenguaje C como base tecnológica.
-
-El objetivo es construir una experiencia accesible, entretenida
-y técnicamente sólida mediante un desarrollo progresivo.
-
-## 🔒 Copyright y derechos de distribución
-
-**Copyright © 2026 Marcos Saenz Garcia & Magasa Interactive.**
-
-Todos los derechos reservados.
-
-No se concede una licencia pública de uso, reproducción,
-modificación o distribución del proyecto sin autorización previa.
+Unauthorized reproduction, modification or distribution
+of this project is prohibited.
 
 ---
 
 **NAVAL ZERO — The battle begins.**
 
-**Magasa Interactive**
+**MAGASA INTERACTIVE**
