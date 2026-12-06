@@ -22,6 +22,7 @@ su interfaz de consola y su sistema de representación de tableros.
 ## 👨‍💻 Autor
 
 - **Desarrollador:** Marcos Saenz Garcia
+- **Estudio:** Magasa Interactive
 - **Proyecto:** NAVAL ZERO
 - **Versión:** 0.1.0
 - **Fecha:** 06/12/2026
@@ -143,14 +144,6 @@ en la carpeta `diagramas`.
 Los diagramas de turnos, disparos y victoria representan funcionalidades
 previstas para futuras versiones.
 
-## 📄 Documentación académica
-
-La memoria recoge los objetivos, el diseño modular, las decisiones
-técnicas, la implementación, las dificultades encontradas,
-las pruebas y las conclusiones del proyecto.
-
-[Consultar memoria académica v0.1.0](documentacion/Naval%20Zero%20v0.1.0%20Memoria.pdf)
-
 ## 🧪 Pruebas de funcionamiento
 
 - [x] Compilación del programa.
@@ -185,13 +178,17 @@ militares, manteniendo el lenguaje C como base tecnológica.
 El objetivo es construir una experiencia accesible, entretenida
 y técnicamente sólida mediante un desarrollo progresivo.
 
-## 🔒 Derechos y distribución
+## 🔒 Copyright y derechos de distribución
 
-Copyright © 2026 Marcos Saenz Garcia.
+**Copyright © 2026 Marcos Saenz Garcia & Magasa Interactive.**
 
-Todos los derechos reservados. No se concede una licencia pública
-de uso, modificación o distribución del proyecto.
+Todos los derechos reservados.
+
+No se concede una licencia pública de uso, reproducción,
+modificación o distribución del proyecto sin autorización previa.
 
 ---
 
 **NAVAL ZERO — The battle begins.**
+
+**Magasa Interactive**
