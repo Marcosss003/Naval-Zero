@@ -1,4 +1,6 @@
+
 #include <stdio.h>
+#include <stdlib.h>
 #include "tablero.h"
 
 void inicializarTablero(Tablero *tablero)
@@ -10,63 +12,214 @@ void inicializarTablero(Tablero *tablero)
     {
         for (columna = 0; columna < TAM_TABLERO; columna++)
         {
-            tablero->casillas[fila][columna] = AGUA;
+            tablero->casillas[fila][columna].idBarco =
+                SIN_BARCO;
+
+            tablero->casillas[fila][columna].disparada = 0;
         }
     }
+
+    inicializarFlota(tablero);
 }
 
-static void colocarBarco(Tablero *tablero, int fila,
-                         int columna, int longitud,
-                         int vertical, char tipo)
+void inicializarFlota(Tablero *tablero)
+{
+    inicializarBarco(&tablero->barcos[0], 0,
+                     TIPO_PORTAVIONES);
+
+    inicializarBarco(&tablero->barcos[1], 1,
+                     TIPO_CRUCERO);
+
+    inicializarBarco(&tablero->barcos[2], 2,
+                     TIPO_CRUCERO);
+
+    inicializarBarco(&tablero->barcos[3], 3,
+                     TIPO_PATRULLERO);
+
+    inicializarBarco(&tablero->barcos[4], 4,
+                     TIPO_PATRULLERO);
+
+    inicializarBarco(&tablero->barcos[5], 5,
+                     TIPO_PATRULLERO);
+}
+
+int coordenadasValidas(int fila, int columna)
+{
+    return fila >= 0 && fila < TAM_TABLERO &&
+           columna >= 0 && columna < TAM_TABLERO;
+}
+
+int posicionValida(const Tablero *tablero, int idBarco,
+                   int fila, int columna,
+                   Orientacion orientacion)
 {
     int i;
+    int filaActual;
+    int columnaActual;
+    int longitud;
+
+    if (idBarco < 0 || idBarco >= NUM_BARCOS)
+    {
+        return 0;
+    }
+
+    if (orientacion != HORIZONTAL &&
+        orientacion != VERTICAL)
+    {
+        return 0;
+    }
+
+    if (tablero->barcos[idBarco].fila != -1)
+    {
+        return 0;
+    }
+
+    if (!coordenadasValidas(fila, columna))
+    {
+        return 0;
+    }
+
+    longitud = tablero->barcos[idBarco].longitud;
 
     for (i = 0; i < longitud; i++)
     {
-        if (vertical == 1)
+        filaActual = fila;
+        columnaActual = columna;
+
+        if (orientacion == VERTICAL)
         {
-            tablero->casillas[fila + i][columna] = tipo;
+            filaActual += i;
         }
         else
         {
-            tablero->casillas[fila][columna + i] = tipo;
+            columnaActual += i;
+        }
+
+        if (!coordenadasValidas(filaActual, columnaActual))
+        {
+            return 0;
+        }
+
+        if (tablero->casillas[filaActual][columnaActual]
+            .idBarco != SIN_BARCO)
+        {
+            return 0;
         }
     }
+
+    return 1;
 }
 
-void colocarBarcos(Tablero *tablero, int jugador)
+int colocarBarco(Tablero *tablero, int idBarco,
+                 int fila, int columna,
+                 Orientacion orientacion)
 {
-    if (jugador == 1)
+    int i;
+    int filaActual;
+    int columnaActual;
+
+    if (!posicionValida(tablero, idBarco, fila,
+                        columna, orientacion))
     {
-        // Portaviones
-        colocarBarco(tablero, 1, 1, 4, 0, PORTAVIONES);
-
-        // Cruceros
-        colocarBarco(tablero, 3, 7, 3, 1, CRUCERO);
-        colocarBarco(tablero, 8, 2, 3, 0, CRUCERO);
-
-        // Patrulleros
-        colocarBarco(tablero, 1, 9, 2, 0, PATRULLERO);
-        colocarBarco(tablero, 5, 3, 2, 1, PATRULLERO);
-        colocarBarco(tablero, 10, 8, 2, 0, PATRULLERO);
+        return 0;
     }
-    else if (jugador == 2)
+
+    posicionarBarco(&tablero->barcos[idBarco],
+                    fila, columna, orientacion);
+
+    for (i = 0; i < tablero->barcos[idBarco].longitud; i++)
     {
-        // Portaviones
-        colocarBarco(tablero, 2, 2, 4, 1, PORTAVIONES);
+        filaActual = fila;
+        columnaActual = columna;
 
-        // Cruceros
-        colocarBarco(tablero, 1, 7, 3, 0, CRUCERO);
-        colocarBarco(tablero, 7, 6, 3, 1, CRUCERO);
+        if (orientacion == VERTICAL)
+        {
+            filaActual += i;
+        }
+        else
+        {
+            columnaActual += i;
+        }
 
-        // Patrulleros
-        colocarBarco(tablero, 4, 9, 2, 0, PATRULLERO);
-        colocarBarco(tablero, 9, 1, 2, 0, PATRULLERO);
-        colocarBarco(tablero, 10, 10, 2, 1, PATRULLERO);
+        tablero->casillas[filaActual][columnaActual]
+            .idBarco = idBarco;
+    }
+
+    return 1;
+}
+
+void colocarBarcosAleatoriamente(Tablero *tablero)
+{
+    int idBarco;
+    int fila;
+    int columna;
+    Orientacion orientacion;
+
+    for (idBarco = 0; idBarco < NUM_BARCOS; idBarco++)
+    {
+        if (tablero->barcos[idBarco].fila != -1)
+        {
+            continue;
+        }
+
+        do
+        {
+            fila = rand() % TAM_TABLERO;
+            columna = rand() % TAM_TABLERO;
+
+            orientacion = rand() % 2 == 0
+                          ? HORIZONTAL : VERTICAL;
+
+        } while (!colocarBarco(tablero, idBarco,
+                               fila, columna, orientacion));
     }
 }
 
-void mostrarTablero(const Tablero *tablero)
+static char obtenerSimboloBarco(TipoBarco tipo)
+{
+    switch (tipo)
+    {
+        case TIPO_PORTAVIONES:
+            return PORTAVIONES;
+
+        case TIPO_CRUCERO:
+            return CRUCERO;
+
+        case TIPO_PATRULLERO:
+            return PATRULLERO;
+
+        default:
+            return '?';
+    }
+}
+
+static char obtenerSimboloCasilla(const Tablero *tablero,
+                                  int fila, int columna,
+                                  int ocultarBarcos)
+{
+    Casilla casilla = tablero->casillas[fila][columna];
+
+    if (casilla.disparada)
+    {
+        if (casilla.idBarco == SIN_BARCO)
+        {
+            return DISPARO_AGUA;
+        }
+
+        return IMPACTO;
+    }
+
+    if (ocultarBarcos || casilla.idBarco == SIN_BARCO)
+    {
+        return AGUA;
+    }
+
+    return obtenerSimboloBarco(
+        tablero->barcos[casilla.idBarco].tipo);
+}
+
+static void imprimirTablero(const Tablero *tablero,
+                            int ocultarBarcos)
 {
     int fila;
     int columna;
@@ -93,7 +246,8 @@ void mostrarTablero(const Tablero *tablero)
 
         for (columna = 0; columna < TAM_TABLERO; columna++)
         {
-            printf(" %c ", tablero->casillas[fila][columna]);
+            printf(" %c ", obtenerSimboloCasilla(
+                tablero, fila, columna, ocultarBarcos));
         }
 
         printf("|\n");
@@ -109,33 +263,12 @@ void mostrarTablero(const Tablero *tablero)
     printf("+\n");
 }
 
-void iniciarPartida(void)
+void mostrarTablero(const Tablero *tablero)
 {
-    Tablero tablero1;
-    Tablero tablero2;
+    imprimirTablero(tablero, 0);
+}
 
-    inicializarTablero(&tablero1);
-    inicializarTablero(&tablero2);
-
-    colocarBarcos(&tablero1, 1);
-    colocarBarcos(&tablero2, 2);
-
-    printf("\n==================================\n");
-    printf("          NUEVA PARTIDA\n");
-    printf("==================================\n");
-
-    printf("\nTABLERO DEL JUGADOR 1\n");
-    mostrarTablero(&tablero1);
-
-    printf("\nTABLERO DEL JUGADOR 2\n");
-    mostrarTablero(&tablero2);
-
-    printf("\nLEYENDA:\n");
-    printf("~ : Agua\n");
-    printf("P : Portaviones\n");
-    printf("C : Crucero\n");
-    printf("T : Patrullero\n");
-
-    printf("\nPulsa ENTER para volver al menu principal...");
-    getchar();
+void mostrarTableroEnemigo(const Tablero *tablero)
+{
+    imprimirTablero(tablero, 1);
 }
