@@ -1,4 +1,3 @@
-
 $ErrorActionPreference = "Stop"
 
 Set-Location $PSScriptRoot
@@ -11,8 +10,8 @@ Write-Host "           MAGASA INTERACTIVE"
 Write-Host "=========================================="
 Write-Host ""
 
-Write-Host "Version: 0.3.0"
-Write-Host "Artificial Intelligence Update"
+Write-Host "Version: 0.4.0"
+Write-Host "Graphics Update"
 Write-Host ""
 
 $script:totalPruebas = 0
@@ -149,15 +148,24 @@ EjecutarPruebas `
     -Ejecutable "test_integracion_ia.exe" `
     -Cantidad 14
 
+EjecutarPruebas `
+    -Modulo "Escenas" `
+    -Archivos @(
+        "tests/test_escenas.c",
+        "escenas.c"
+    ) `
+    -Ejecutable "test_escenas.exe" `
+    -Cantidad 15
+
 Write-Host ""
 Write-Host "=========================================="
 Write-Host "          RESULTADOS FINALES"
 Write-Host "=========================================="
 Write-Host ""
 
-Write-Host "Version: 0.3.0"
-Write-Host "Modulos de pruebas: $script:totalModulos/7"
-Write-Host "Pruebas superadas: $script:totalPruebas/100"
+Write-Host "Version: 0.4.0"
+Write-Host "Modulos de pruebas: $script:totalModulos/8"
+Write-Host "Pruebas superadas: $script:totalPruebas/115"
 Write-Host "Combates de IA simulados: 300"
 
 Write-Host ""
