@@ -80,39 +80,6 @@ local multiplayer experience through a console interface.
 - Visual Studio Code
 - raylib (planned)
 
-## Project Structure
-
-```text
-Naval-Zero/
-|
-|-- main.c
-|-- menu.c
-|-- menu.h
-|-- barco.c
-|-- barco.h
-|-- tablero.c
-|-- tablero.h
-|-- colocacion.c
-|-- colocacion.h
-|-- combate.c
-|-- combate.h
-|-- partida.c
-|-- partida.h
-|
-|-- tests/
-|   |-- test_barco.c
-|   |-- test_tablero.c
-|   |-- test_colocacion.c
-|   |-- test_combate.c
-|   |-- test_partida.c
-|
-|-- build.ps1
-|-- test.ps1
-|-- README.md
-|-- CHANGELOG.md
-|-- .gitignore
-```
-
 ## Architecture
 
 | Module | Responsibility |
@@ -188,6 +155,11 @@ Run all automated tests:
 - Google Play
 
 Platform availability is subject to future development.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete
+development history and version updates.
 
 ## Developer
 
