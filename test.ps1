@@ -5,12 +5,14 @@ Set-Location $PSScriptRoot
 
 Clear-Host
 
-Write-Host "==================================" -ForegroundColor Cyan
-Write-Host "      NAVAL ZERO - TESTS"
-Write-Host "       Magasa Interactive"
-Write-Host "==================================" -ForegroundColor Cyan
+Write-Host "=========================================="
+Write-Host "       NAVAL ZERO - AUTOMATED TESTS"
+Write-Host "             MAGASA INTERACTIVE"
+Write-Host "=========================================="
+Write-Host ""
 
 $script:totalPruebas = 0
+$script:totalModulos = 0
 
 function EjecutarPruebas
 {
@@ -22,36 +24,31 @@ function EjecutarPruebas
     )
 
     Write-Host ""
-    Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host "Modulo: $Modulo"
-    Write-Host "==================================" -ForegroundColor Cyan
+    Write-Host "------------------------------------------"
+    Write-Host "MODULO: $Modulo"
+    Write-Host "------------------------------------------"
 
-    Write-Host "Compilando pruebas..." -ForegroundColor Yellow
-
-    gcc -Wall -Wextra -Wpedantic -std=c17 `
-        @Archivos -o $Ejecutable
+    gcc -Wall -Wextra -Wpedantic -std=c17 @Archivos -o $Ejecutable
 
     if ($LASTEXITCODE -ne 0)
     {
-        Write-Host "[ERROR] Error de compilacion." -ForegroundColor Red
+        Write-Host "[ERROR] Fallo de compilacion en $Modulo." -ForegroundColor Red
         exit 1
     }
-
-    Write-Host "Ejecutando pruebas..." -ForegroundColor Yellow
 
     & ".\$Ejecutable"
 
     if ($LASTEXITCODE -ne 0)
     {
-        Write-Host "[ERROR] Pruebas fallidas." -ForegroundColor Red
+        Write-Host "[ERROR] Fallo en las pruebas de $Modulo." -ForegroundColor Red
         exit 1
     }
 
     $script:totalPruebas += $Cantidad
+    $script:totalModulos++
 
     Write-Host ""
-    Write-Host "[OK] ${Modulo}: $Cantidad pruebas superadas." `
-        -ForegroundColor Green
+    Write-Host "[OK] ${Modulo}: $Cantidad pruebas superadas." -ForegroundColor Green
 }
 
 EjecutarPruebas `
@@ -93,7 +90,7 @@ EjecutarPruebas `
         "barco.c"
     ) `
     -Ejecutable "test_combate.exe" `
-    -Cantidad 11
+    -Cantidad 20
 
 EjecutarPruebas `
     -Modulo "Partida" `
@@ -108,14 +105,28 @@ EjecutarPruebas `
     -Ejecutable "test_partida.exe" `
     -Cantidad 11
 
-Write-Host ""
-Write-Host "==================================" -ForegroundColor Cyan
-Write-Host "          TEST SUMMARY"
-Write-Host "==================================" -ForegroundColor Cyan
+EjecutarPruebas `
+    -Modulo "Inteligencia Artificial" `
+    -Archivos @(
+        "tests/test_ia.c",
+        "ia.c",
+        "combate.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_ia.exe" `
+    -Cantidad 25
 
-Write-Host "Modulos verificados: 5/5"
-Write-Host "Pruebas superadas: $totalPruebas/52"
+Write-Host ""
+Write-Host "=========================================="
+Write-Host "           RESULTADO FINAL"
+Write-Host "=========================================="
+Write-Host ""
+Write-Host "Modulos superados: $script:totalModulos/6" -ForegroundColor Green
+Write-Host "Pruebas superadas: $script:totalPruebas/86" -ForegroundColor Green
+Write-Host "Combates de IA simulados: 300" -ForegroundColor Green
 Write-Host ""
 Write-Host "TODAS LAS PRUEBAS SUPERADAS." -ForegroundColor Green
+Write-Host "=========================================="
 
 exit 0

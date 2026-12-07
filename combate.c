@@ -1,4 +1,5 @@
 
+#include <stddef.h>
 #include "combate.h"
 
 int disparoValido(const Tablero *tablero,
@@ -18,7 +19,7 @@ int disparoValido(const Tablero *tablero,
 }
 
 ResultadoDisparo realizarDisparo(Tablero *tablero,
-                               int fila, int columna)
+                                int fila, int columna)
 {
     int idBarco;
 
@@ -65,4 +66,50 @@ int contarBarcosHundidos(const Tablero *tablero)
 int comprobarVictoria(const Tablero *tablero)
 {
     return contarBarcosHundidos(tablero) == NUM_BARCOS;
+}
+
+int obtenerInformacionHundimiento(
+    const Tablero *tablero,
+    int fila,
+    int columna,
+    InformacionHundimiento *informacion)
+{
+    int idBarco;
+    const Barco *barco;
+
+    if (tablero == NULL || informacion == NULL)
+    {
+        return 0;
+    }
+
+    if (!coordenadasValidas(fila, columna))
+    {
+        return 0;
+    }
+
+    if (!tablero->casillas[fila][columna].disparada)
+    {
+        return 0;
+    }
+
+    idBarco = tablero->casillas[fila][columna].idBarco;
+
+    if (idBarco < 0 || idBarco >= NUM_BARCOS)
+    {
+        return 0;
+    }
+
+    barco = &tablero->barcos[idBarco];
+
+    if (!estaHundido(barco))
+    {
+        return 0;
+    }
+
+    informacion->fila = barco->fila;
+    informacion->columna = barco->columna;
+    informacion->longitud = barco->longitud;
+    informacion->orientacion = barco->orientacion;
+
+    return 1;
 }

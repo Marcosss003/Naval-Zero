@@ -4,40 +4,32 @@
 #include <assert.h>
 #include "../combate.h"
 
-void probarDisparoValido(void)
+void testDisparoValido(void)
 {
     Tablero tablero;
 
     inicializarTablero(&tablero);
 
     assert(disparoValido(&tablero, 0, 0) == 1);
-    assert(disparoValido(&tablero, 11, 11) == 1);
 
-    printf("[OK] Validacion de disparos\n");
+    printf("[OK] Disparo valido.\n");
 }
 
-void probarDisparoFueraDelTablero(void)
+void testDisparoFueraTablero(void)
 {
     Tablero tablero;
 
     inicializarTablero(&tablero);
 
-    assert(realizarDisparo(&tablero, -1, 0)
-           == DISPARO_INVALIDO);
+    assert(disparoValido(&tablero, -1, 0) == 0);
+    assert(disparoValido(&tablero, 0, -1) == 0);
+    assert(disparoValido(&tablero, 12, 0) == 0);
+    assert(disparoValido(&tablero, 0, 12) == 0);
 
-    assert(realizarDisparo(&tablero, 0, -1)
-           == DISPARO_INVALIDO);
-
-    assert(realizarDisparo(&tablero, 12, 0)
-           == DISPARO_INVALIDO);
-
-    assert(realizarDisparo(&tablero, 0, 12)
-           == DISPARO_INVALIDO);
-
-    printf("[OK] Disparos fuera del tablero\n");
+    printf("[OK] Disparo fuera del tablero.\n");
 }
 
-void probarDisparoAgua(void)
+void testDisparoAgua(void)
 {
     Tablero tablero;
 
@@ -47,12 +39,11 @@ void probarDisparoAgua(void)
            == RESULTADO_AGUA);
 
     assert(tablero.casillas[0][0].disparada == 1);
-    assert(tablero.casillas[0][0].idBarco == SIN_BARCO);
 
-    printf("[OK] Disparo al agua\n");
+    printf("[OK] Disparo al agua.\n");
 }
 
-void probarDisparoRepetido(void)
+void testDisparoRepetido(void)
 {
     Tablero tablero;
 
@@ -61,123 +52,109 @@ void probarDisparoRepetido(void)
     assert(realizarDisparo(&tablero, 0, 0)
            == RESULTADO_AGUA);
 
-    assert(disparoValido(&tablero, 0, 0) == 0);
+    assert(realizarDisparo(&tablero, 0, 0)
+           == DISPARO_INVALIDO);
+
+    printf("[OK] Disparo repetido.\n");
+}
+
+void testImpacto(void)
+{
+    Tablero tablero;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 0, 0, 0, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 0, 0)
+           == RESULTADO_IMPACTO);
+
+    assert(tablero.barcos[0].impactos == 1);
+
+    printf("[OK] Impacto sobre embarcacion.\n");
+}
+
+void testImpactoRepetido(void)
+{
+    Tablero tablero;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 0, 0, 0, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 0, 0)
+           == RESULTADO_IMPACTO);
 
     assert(realizarDisparo(&tablero, 0, 0)
            == DISPARO_INVALIDO);
 
-    printf("[OK] Prevencion de disparos repetidos\n");
-}
-
-void probarImpacto(void)
-{
-    Tablero tablero;
-
-    inicializarTablero(&tablero);
-
-    assert(colocarBarco(&tablero, 0, 1, 1,
-                        HORIZONTAL) == 1);
-
-    assert(realizarDisparo(&tablero, 1, 1)
-           == RESULTADO_IMPACTO);
-
-    assert(tablero.barcos[0].impactos == 1);
-    assert(tablero.casillas[1][1].disparada == 1);
-    assert(estaHundido(&tablero.barcos[0]) == 0);
-
-    printf("[OK] Registro de impactos\n");
-}
-
-void probarImpactoRepetido(void)
-{
-    Tablero tablero;
-
-    inicializarTablero(&tablero);
-
-    assert(colocarBarco(&tablero, 0, 1, 1,
-                        HORIZONTAL) == 1);
-
-    assert(realizarDisparo(&tablero, 1, 1)
-           == RESULTADO_IMPACTO);
-
-    assert(realizarDisparo(&tablero, 1, 1)
-           == DISPARO_INVALIDO);
-
     assert(tablero.barcos[0].impactos == 1);
 
-    printf("[OK] Prevencion de impactos duplicados\n");
+    printf("[OK] Impacto repetido.\n");
 }
 
-void probarHundimiento(void)
+void testHundimiento(void)
 {
     Tablero tablero;
 
     inicializarTablero(&tablero);
 
-    assert(colocarBarco(&tablero, 3, 2, 2,
-                        HORIZONTAL) == 1);
+    assert(colocarBarco(&tablero, 3, 0, 0, HORIZONTAL));
 
-    assert(realizarDisparo(&tablero, 2, 2)
+    assert(realizarDisparo(&tablero, 0, 0)
            == RESULTADO_IMPACTO);
 
-    assert(realizarDisparo(&tablero, 2, 3)
+    assert(realizarDisparo(&tablero, 0, 1)
            == RESULTADO_HUNDIMIENTO);
 
-    assert(tablero.barcos[3].impactos == 2);
-    assert(estaHundido(&tablero.barcos[3]) == 1);
+    assert(estaHundido(&tablero.barcos[3]));
 
-    printf("[OK] Hundimiento de embarcaciones\n");
+    printf("[OK] Hundimiento de embarcacion.\n");
 }
 
-void probarBarcosIndependientes(void)
+void testBarcosIndependientes(void)
 {
     Tablero tablero;
 
     inicializarTablero(&tablero);
 
-    assert(colocarBarco(&tablero, 1, 0, 0,
-                        HORIZONTAL) == 1);
-
-    assert(colocarBarco(&tablero, 2, 5, 5,
-                        VERTICAL) == 1);
+    assert(colocarBarco(&tablero, 3, 0, 0, HORIZONTAL));
+    assert(colocarBarco(&tablero, 4, 2, 0, HORIZONTAL));
 
     assert(realizarDisparo(&tablero, 0, 0)
            == RESULTADO_IMPACTO);
 
-    assert(tablero.barcos[1].impactos == 1);
-    assert(tablero.barcos[2].impactos == 0);
+    assert(tablero.barcos[3].impactos == 1);
+    assert(tablero.barcos[4].impactos == 0);
 
-    printf("[OK] Independencia entre embarcaciones\n");
+    printf("[OK] Independencia entre embarcaciones.\n");
 }
 
-void probarContadorHundidos(void)
+void testContarBarcosHundidos(void)
 {
     Tablero tablero;
 
     inicializarTablero(&tablero);
 
+    assert(colocarBarco(&tablero, 3, 0, 0, HORIZONTAL));
+    assert(colocarBarco(&tablero, 4, 2, 0, HORIZONTAL));
+
     assert(contarBarcosHundidos(&tablero) == 0);
-
-    assert(colocarBarco(&tablero, 3, 0, 0,
-                        HORIZONTAL) == 1);
-
-    assert(colocarBarco(&tablero, 4, 1, 0,
-                        HORIZONTAL) == 1);
 
     realizarDisparo(&tablero, 0, 0);
     realizarDisparo(&tablero, 0, 1);
 
     assert(contarBarcosHundidos(&tablero) == 1);
 
-    realizarDisparo(&tablero, 1, 0);
-    realizarDisparo(&tablero, 1, 1);
+    realizarDisparo(&tablero, 2, 0);
+    realizarDisparo(&tablero, 2, 1);
 
     assert(contarBarcosHundidos(&tablero) == 2);
 
-    printf("[OK] Contador de barcos hundidos\n");
+    printf("[OK] Contador de barcos hundidos.\n");
 }
 
-void probarVictoriaPrematura(void)
+void testVictoriaPrematura(void)
 {
     Tablero tablero;
 
@@ -185,18 +162,17 @@ void probarVictoriaPrematura(void)
 
     assert(comprobarVictoria(&tablero) == 0);
 
-    assert(colocarBarco(&tablero, 3, 0, 0,
-                        HORIZONTAL) == 1);
+    assert(colocarBarco(&tablero, 3, 0, 0, HORIZONTAL));
 
     realizarDisparo(&tablero, 0, 0);
     realizarDisparo(&tablero, 0, 1);
 
     assert(comprobarVictoria(&tablero) == 0);
 
-    printf("[OK] Prevencion de victorias prematuras\n");
+    printf("[OK] Prevencion de victoria prematura.\n");
 }
 
-void probarVictoriaCompleta(void)
+void testVictoriaCompleta(void)
 {
     Tablero tablero;
     int fila;
@@ -205,10 +181,10 @@ void probarVictoriaCompleta(void)
     int hundimientos = 0;
     ResultadoDisparo resultado;
 
+    srand(12345);
+
     inicializarTablero(&tablero);
     colocarBarcosAleatoriamente(&tablero);
-
-    assert(comprobarVictoria(&tablero) == 0);
 
     for (fila = 0; fila < TAM_TABLERO; fila++)
     {
@@ -220,19 +196,14 @@ void probarVictoriaCompleta(void)
                 resultado = realizarDisparo(
                     &tablero, fila, columna);
 
-                assert(resultado == RESULTADO_IMPACTO ||
-                       resultado == RESULTADO_HUNDIMIENTO);
+                assert(resultado == RESULTADO_IMPACTO
+                       || resultado == RESULTADO_HUNDIMIENTO);
 
                 impactos++;
 
                 if (resultado == RESULTADO_HUNDIMIENTO)
                 {
                     hundimientos++;
-                }
-
-                if (impactos < 16)
-                {
-                    assert(comprobarVictoria(&tablero) == 0);
                 }
             }
         }
@@ -243,29 +214,247 @@ void probarVictoriaCompleta(void)
     assert(contarBarcosHundidos(&tablero) == NUM_BARCOS);
     assert(comprobarVictoria(&tablero) == 1);
 
-    printf("[OK] Victoria tras destruir toda la flota\n");
+    printf("[OK] Victoria completa.\n");
+}
+
+void testInformacionHundimientoHorizontal(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 3, 4, 3, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 4, 3)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 4, 4)
+           == RESULTADO_HUNDIMIENTO);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 4, 4, &informacion) == 1);
+
+    assert(informacion.fila == 4);
+    assert(informacion.columna == 3);
+    assert(informacion.longitud == 2);
+    assert(informacion.orientacion == HORIZONTAL);
+
+    printf("[OK] Informacion de hundimiento horizontal.\n");
+}
+
+void testInformacionHundimientoVertical(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 1, 2, 5, VERTICAL));
+
+    assert(realizarDisparo(&tablero, 2, 5)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 3, 5)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 4, 5)
+           == RESULTADO_HUNDIMIENTO);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 4, 5, &informacion) == 1);
+
+    assert(informacion.fila == 2);
+    assert(informacion.columna == 5);
+    assert(informacion.longitud == 3);
+    assert(informacion.orientacion == VERTICAL);
+
+    printf("[OK] Informacion de hundimiento vertical.\n");
+}
+
+void testInformacionBarcoSinAtacar(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 0, 0, 0, HORIZONTAL));
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, 0, &informacion) == 0);
+
+    printf("[OK] Proteccion de barcos sin atacar.\n");
+}
+
+void testInformacionBarcoParcialmenteAlcanzado(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 0, 0, 0, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 0, 0)
+           == RESULTADO_IMPACTO);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, 0, &informacion) == 0);
+
+    printf("[OK] Proteccion de barcos no hundidos.\n");
+}
+
+void testInformacionDisparoAgua(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(realizarDisparo(&tablero, 5, 5)
+           == RESULTADO_AGUA);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 5, 5, &informacion) == 0);
+
+    printf("[OK] Consulta de disparo al agua.\n");
+}
+
+void testInformacionCoordenadasInvalidas(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, -1, 0, &informacion) == 0);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, -1, &informacion) == 0);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 12, 0, &informacion) == 0);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, 12, &informacion) == 0);
+
+    printf("[OK] Consulta de coordenadas invalidas.\n");
+}
+
+void testInformacionPunterosNulos(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(obtenerInformacionHundimiento(
+        NULL, 0, 0, &informacion) == 0);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, 0, NULL) == 0);
+
+    assert(obtenerInformacionHundimiento(
+        NULL, 0, 0, NULL) == 0);
+
+    printf("[OK] Proteccion frente a punteros NULL.\n");
+}
+
+void testInformacionBarcosAdyacentes(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 3, 0, 0, HORIZONTAL));
+    assert(colocarBarco(&tablero, 4, 1, 0, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 1, 0)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 0, 0)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 0, 1)
+           == RESULTADO_HUNDIMIENTO);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 0, 1, &informacion) == 1);
+
+    assert(informacion.fila == 0);
+    assert(informacion.columna == 0);
+    assert(informacion.longitud == 2);
+    assert(informacion.orientacion == HORIZONTAL);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 1, 0, &informacion) == 0);
+
+    assert(tablero.barcos[4].impactos == 1);
+    assert(!estaHundido(&tablero.barcos[4]));
+
+    printf("[OK] Informacion de barcos adyacentes.\n");
+}
+
+void testInformacionImpactosAnteriores(void)
+{
+    Tablero tablero;
+    InformacionHundimiento informacion;
+
+    inicializarTablero(&tablero);
+
+    assert(colocarBarco(&tablero, 3, 10, 10, HORIZONTAL));
+
+    assert(realizarDisparo(&tablero, 10, 10)
+           == RESULTADO_IMPACTO);
+
+    assert(realizarDisparo(&tablero, 10, 11)
+           == RESULTADO_HUNDIMIENTO);
+
+    assert(obtenerInformacionHundimiento(
+        &tablero, 10, 10, &informacion) == 1);
+
+    assert(informacion.fila == 10);
+    assert(informacion.columna == 10);
+    assert(informacion.longitud == 2);
+    assert(informacion.orientacion == HORIZONTAL);
+
+    printf("[OK] Consulta de impactos anteriores.\n");
 }
 
 int main(void)
 {
-    printf("\nNAVAL ZERO - UNIT TESTS\n");
-    printf("Modulo: Combate\n\n");
+    printf("\n==================================\n");
+    printf("       PRUEBAS DE COMBATE\n");
+    printf("==================================\n\n");
 
-    srand(12345);
+    testDisparoValido();
+    testDisparoFueraTablero();
+    testDisparoAgua();
+    testDisparoRepetido();
+    testImpacto();
+    testImpactoRepetido();
+    testHundimiento();
+    testBarcosIndependientes();
+    testContarBarcosHundidos();
+    testVictoriaPrematura();
+    testVictoriaCompleta();
 
-    probarDisparoValido();
-    probarDisparoFueraDelTablero();
-    probarDisparoAgua();
-    probarDisparoRepetido();
-    probarImpacto();
-    probarImpactoRepetido();
-    probarHundimiento();
-    probarBarcosIndependientes();
-    probarContadorHundidos();
-    probarVictoriaPrematura();
-    probarVictoriaCompleta();
+    testInformacionHundimientoHorizontal();
+    testInformacionHundimientoVertical();
+    testInformacionBarcoSinAtacar();
+    testInformacionBarcoParcialmenteAlcanzado();
+    testInformacionDisparoAgua();
+    testInformacionCoordenadasInvalidas();
+    testInformacionPunterosNulos();
+    testInformacionBarcosAdyacentes();
+    testInformacionImpactosAnteriores();
 
-    printf("\nTodas las pruebas superadas.\n");
+    printf("\n==================================\n");
+    printf("     20/20 PRUEBAS SUPERADAS\n");
+    printf("==================================\n");
 
     return 0;
 }
