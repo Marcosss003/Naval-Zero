@@ -1,113 +1,207 @@
 
-# ⚓ NAVAL ZERO
+# NAVAL ZERO
 
-![Version](https://img.shields.io/badge/version-0.2.0--dev-blue)
-![Language](https://img.shields.io/badge/language-C17-orange)
-![Platform](https://img.shields.io/badge/platform-PC%20%26%20Android-lightgrey)
-![Status](https://img.shields.io/badge/status-In%20Development-yellow)
-![Studio](https://img.shields.io/badge/studio-Magasa%20Interactive-black)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Language](https://img.shields.io/badge/language-C17-blue)
+![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
+![Tests](https://img.shields.io/badge/tests-52-brightgreen)
+![Status](https://img.shields.io/badge/status-In%20Development-orange)
+![License](https://img.shields.io/badge/license-Proprietary-red)
 
-## 🎮 About NAVAL ZERO
+**Tactical Naval Combat**
 
-NAVAL ZERO es un videojuego independiente de estrategia naval
-desarrollado por Magasa Interactive.
+Developed by **Magasa Interactive**.
 
-Inspirado en el clásico juego de hundir la flota, combina estrategia,
-táctica y una estética retro basada en radares y terminales militares.
+---
 
-El proyecto está desarrollado íntegramente en lenguaje C y se encuentra
-actualmente en desarrollo.
+## About
 
-## 👨‍💻 Development Team
+NAVAL ZERO is a tactical naval strategy game inspired by
+classic battleship games.
 
-- **Developer:** Marcos Saenz Garcia
-- **Studio:** Magasa Interactive
-- **Publisher:** Magasa Interactive
+The project is developed entirely in C, with a modular
+architecture designed for maintainability, performance
+and future expansion.
 
-## 🚢 Planned Features
+The long-term goal is to deliver a complete 2D naval
+combat experience for desktop and mobile platforms.
 
-- Combate naval estratégico por turnos.
-- Colocación manual y aleatoria de embarcaciones.
-- Inteligencia artificial con diferentes dificultades.
-- Multijugador local.
-- Interfaz gráfica 2D.
-- Estética retro militar.
-- Música y efectos sonoros.
-- Estadísticas de partidas.
-- Compatibilidad con PC y Android.
-- Idiomas español e inglés.
+## Current Version
 
-## 🛠️ Technology
+**v0.2.0 - Combat Update**
+
+The current version provides a fully playable
+local multiplayer experience through a console interface.
+
+## Features
+
+- Local two-player multiplayer.
+- 12x12 naval battlefields.
+- Six ships per player.
+- Manual and random fleet deployment.
+- Hidden enemy fleet.
+- Turn-based combat.
+- Hit and miss detection.
+- Ship sinking detection.
+- Repeated shot prevention.
+- Victory detection.
+- Individual player statistics.
+- Shooting accuracy calculation.
+- Match cancellation.
+- Automated build and testing scripts.
+
+## Fleet
+
+| Ship | Quantity | Length |
+|------|----------|--------|
+| Aircraft Carrier | 1 | 4 |
+| Cruiser | 2 | 3 |
+| Patrol Boat | 3 | 2 |
+| Total | 6 | 16 cells |
+
+## Board Symbols
+
+| Symbol | Meaning |
+|--------|---------|
+| ~ | Unknown cell or water |
+| P | Aircraft Carrier |
+| C | Cruiser |
+| T | Patrol Boat |
+| X | Hit |
+| O | Miss |
+
+## Technologies
 
 - C17
-- raylib (planned)
 - GCC
-- GDB
+- PowerShell
+- Git
+- GitHub
 - Visual Studio Code
-- Git & GitHub
-- Android SDK & NDK (planned)
+- raylib (planned)
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 Naval-Zero/
-├── main.c
-├── menu.c
-├── menu.h
-├── tablero.c
-├── tablero.h
-├── .gitignore
-└── README.md
+|
+|-- main.c
+|-- menu.c
+|-- menu.h
+|-- barco.c
+|-- barco.h
+|-- tablero.c
+|-- tablero.h
+|-- colocacion.c
+|-- colocacion.h
+|-- combate.c
+|-- combate.h
+|-- partida.c
+|-- partida.h
+|
+|-- tests/
+|   |-- test_barco.c
+|   |-- test_tablero.c
+|   |-- test_colocacion.c
+|   |-- test_combate.c
+|   |-- test_partida.c
+|
+|-- build.ps1
+|-- test.ps1
+|-- README.md
+|-- CHANGELOG.md
+|-- .gitignore
 ```
 
-## ⚙️ Build & Run
+## Architecture
 
-```bash
-gcc -Wall -Wextra -std=c17 main.c menu.c tablero.c -o NavalZero.exe
+| Module | Responsibility |
+|--------|----------------|
+| Main | Application entry point |
+| Menu | Navigation and input validation |
+| Ship | Ship properties and damage |
+| Board | Battlefield and fleet management |
+| Deployment | Manual and random placement |
+| Combat | Shots, hits and sinking |
+| Game | Turns, victory and statistics |
+
+## Build
+
+Requirements:
+
+- Windows
+- GCC with C17 support
+- PowerShell
+
+Compile the game:
+
+```powershell
+.\build.ps1
 ```
+
+Run the game:
 
 ```powershell
 .\NavalZero.exe
 ```
 
-## 🗺️ Development Roadmap
+## Testing
+
+NAVAL ZERO currently includes 52 automated tests.
+
+| Module | Tests |
+|--------|------:|
+| Ship | 5 |
+| Board | 9 |
+| Deployment | 16 |
+| Combat | 11 |
+| Game | 11 |
+| Total | 52 |
+
+Run all automated tests:
+
+```powershell
+.\test.ps1
+```
+
+## Development Roadmap
 
 | Version | Milestone | Status |
 |---------|-----------|--------|
-| v0.1.0 | Initial prototype | Completed |
-| v0.2.0 | Complete combat system | In development |
-| v0.3.0 | Artificial intelligence | Planned |
-| v0.4.0 | 2D graphical interface | Planned |
-| v0.5.0 | Music and sound effects | Planned |
-| v0.6.0 | Statistics and difficulty levels | Planned |
-| v0.7.0 | Languages and settings | Planned |
-| v0.8.0 | Cross-platform integration | Planned |
-| v0.9.0 | Beta testing and optimization | Planned |
-| v1.0.0 | Commercial release | Planned |
+| v0.1.0 | Initial Release | Completed |
+| v0.2.0 | Combat Update | Release Candidate |
+| v0.3.0 | Artificial Intelligence | Planned |
+| v0.4.0 | 2D Graphics | Planned |
+| v0.5.0 | Audio and Sound Effects | Planned |
+| v0.6.0 | Statistics and Difficulty Levels | Planned |
+| v0.7.0 | Languages and Settings | Planned |
+| v0.8.0 | Multiplatform Support | Planned |
+| v0.9.0 | Beta Release | Planned |
+| v1.0.0 | Commercial Release | Planned |
 
-## 🌐 Planned Platforms
+## Planned Platforms
 
+- Windows
+- Android
 - Steam
 - itch.io
 - Google Play
 
-## 📌 Development Status
+Platform availability is subject to future development.
 
-NAVAL ZERO is currently under active development.
+## Developer
 
-Features, platforms and release plans may change during development.
+**Marcos Saenz Garcia**
 
-## 🔒 Copyright
+**Magasa Interactive**
+
+## License
+
+NAVAL ZERO is proprietary software.
 
 Copyright © 2026 Marcos Saenz Garcia & Magasa Interactive.
 
 All rights reserved.
 
-Unauthorized reproduction, modification or distribution
-of this project is prohibited.
-
----
-
-**NAVAL ZERO — The battle begins.**
-
-**MAGASA INTERACTIVE**
+Unauthorized reproduction, modification, redistribution
+or commercial use is prohibited without prior permission.
