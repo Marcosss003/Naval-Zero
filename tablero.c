@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include "tablero.h"
+#include "colocacion.h"
 
 void inicializarTablero(Tablero *tablero)
 {
@@ -278,26 +279,42 @@ void iniciarPartida(void)
     inicializarTablero(&tablero1);
     inicializarTablero(&tablero2);
 
-    colocarBarcosAleatoriamente(&tablero1);
-    colocarBarcosAleatoriamente(&tablero2);
-
     printf("\n==================================\n");
     printf("          NUEVA PARTIDA\n");
     printf("==================================\n");
 
-    printf("\nTU FLOTA\n");
-    mostrarTablero(&tablero1);
+    printf("\nDESPLIEGUE DEL JUGADOR 1\n");
 
-    printf("\nFLOTA ENEMIGA\n");
-    mostrarTableroEnemigo(&tablero2);
+    if (!prepararFlota(&tablero1))
+    {
+        printf("\nPartida cancelada.\n");
+        return;
+    }
 
-    printf("\nLEYENDA:\n");
-    printf("~ : Agua o casilla desconocida\n");
-    printf("P : Portaviones\n");
-    printf("C : Crucero\n");
-    printf("T : Patrullero\n");
-    printf("X : Impacto\n");
-    printf("O : Disparo al agua\n");
+    printf("\nPulsa ENTER para pasar al jugador 2...");
+    getchar();
+
+    system("cls");
+
+    printf("\nDESPLIEGUE DEL JUGADOR 2\n");
+
+    if (!prepararFlota(&tablero2))
+    {
+        printf("\nPartida cancelada.\n");
+        return;
+    }
+
+    printf("\nPulsa ENTER para finalizar el despliegue...");
+    getchar();
+
+    system("cls");
+
+    printf("\n==================================\n");
+    printf("         FLOTAS PREPARADAS\n");
+    printf("==================================\n");
+
+    printf("\nAmbos jugadores estan preparados.\n");
+    printf("El sistema de combate aun no esta disponible.\n");
 
     printf("\nPulsa ENTER para volver al menu principal...");
     getchar();
