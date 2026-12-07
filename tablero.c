@@ -1,9 +1,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include "tablero.h"
-#include "colocacion.h"
 
 void inicializarTablero(Tablero *tablero)
 {
@@ -14,7 +12,9 @@ void inicializarTablero(Tablero *tablero)
     {
         for (columna = 0; columna < TAM_TABLERO; columna++)
         {
-            tablero->casillas[fila][columna].idBarco = SIN_BARCO;
+            tablero->casillas[fila][columna].idBarco =
+                SIN_BARCO;
+
             tablero->casillas[fila][columna].disparada = 0;
         }
     }
@@ -24,14 +24,23 @@ void inicializarTablero(Tablero *tablero)
 
 void inicializarFlota(Tablero *tablero)
 {
-    inicializarBarco(&tablero->barcos[0], 0, TIPO_PORTAVIONES);
+    inicializarBarco(&tablero->barcos[0], 0,
+                     TIPO_PORTAVIONES);
 
-    inicializarBarco(&tablero->barcos[1], 1, TIPO_CRUCERO);
-    inicializarBarco(&tablero->barcos[2], 2, TIPO_CRUCERO);
+    inicializarBarco(&tablero->barcos[1], 1,
+                     TIPO_CRUCERO);
 
-    inicializarBarco(&tablero->barcos[3], 3, TIPO_PATRULLERO);
-    inicializarBarco(&tablero->barcos[4], 4, TIPO_PATRULLERO);
-    inicializarBarco(&tablero->barcos[5], 5, TIPO_PATRULLERO);
+    inicializarBarco(&tablero->barcos[2], 2,
+                     TIPO_CRUCERO);
+
+    inicializarBarco(&tablero->barcos[3], 3,
+                     TIPO_PATRULLERO);
+
+    inicializarBarco(&tablero->barcos[4], 4,
+                     TIPO_PATRULLERO);
+
+    inicializarBarco(&tablero->barcos[5], 5,
+                     TIPO_PATRULLERO);
 }
 
 int coordenadasValidas(int fila, int columna)
@@ -54,7 +63,8 @@ int posicionValida(const Tablero *tablero, int idBarco,
         return 0;
     }
 
-    if (orientacion != HORIZONTAL && orientacion != VERTICAL)
+    if (orientacion != HORIZONTAL &&
+        orientacion != VERTICAL)
     {
         return 0;
     }
@@ -90,8 +100,8 @@ int posicionValida(const Tablero *tablero, int idBarco,
             return 0;
         }
 
-        if (tablero->casillas[filaActual][columnaActual].idBarco
-            != SIN_BARCO)
+        if (tablero->casillas[filaActual][columnaActual]
+            .idBarco != SIN_BARCO)
         {
             return 0;
         }
@@ -131,8 +141,8 @@ int colocarBarco(Tablero *tablero, int idBarco,
             columnaActual += i;
         }
 
-        tablero->casillas[filaActual][columnaActual].idBarco =
-            idBarco;
+        tablero->casillas[filaActual][columnaActual]
+            .idBarco = idBarco;
     }
 
     return 1;
@@ -261,61 +271,4 @@ void mostrarTablero(const Tablero *tablero)
 void mostrarTableroEnemigo(const Tablero *tablero)
 {
     imprimirTablero(tablero, 1);
-}
-
-void iniciarPartida(void)
-{
-    Tablero tablero1;
-    Tablero tablero2;
-
-    static int semillaInicializada = 0;
-
-    if (!semillaInicializada)
-    {
-        srand((unsigned int)time(NULL));
-        semillaInicializada = 1;
-    }
-
-    inicializarTablero(&tablero1);
-    inicializarTablero(&tablero2);
-
-    printf("\n==================================\n");
-    printf("          NUEVA PARTIDA\n");
-    printf("==================================\n");
-
-    printf("\nDESPLIEGUE DEL JUGADOR 1\n");
-
-    if (!prepararFlota(&tablero1))
-    {
-        printf("\nPartida cancelada.\n");
-        return;
-    }
-
-    printf("\nPulsa ENTER para pasar al jugador 2...");
-    getchar();
-
-    system("cls");
-
-    printf("\nDESPLIEGUE DEL JUGADOR 2\n");
-
-    if (!prepararFlota(&tablero2))
-    {
-        printf("\nPartida cancelada.\n");
-        return;
-    }
-
-    printf("\nPulsa ENTER para finalizar el despliegue...");
-    getchar();
-
-    system("cls");
-
-    printf("\n==================================\n");
-    printf("         FLOTAS PREPARADAS\n");
-    printf("==================================\n");
-
-    printf("\nAmbos jugadores estan preparados.\n");
-    printf("El sistema de combate aun no esta disponible.\n");
-
-    printf("\nPulsa ENTER para volver al menu principal...");
-    getchar();
 }

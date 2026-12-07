@@ -1,6 +1,7 @@
+
 #include <stdio.h>
 #include "menu.h"
-#include "tablero.h"
+#include "partida.h"
 
 int main(void)
 {
