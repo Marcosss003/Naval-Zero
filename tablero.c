@@ -1,6 +1,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "tablero.h"
 
 void inicializarTablero(Tablero *tablero)
@@ -15,7 +16,8 @@ void inicializarTablero(Tablero *tablero)
             tablero->casillas[fila][columna].idBarco =
                 SIN_BARCO;
 
-            tablero->casillas[fila][columna].disparada = 0;
+            tablero->casillas[fila][columna].disparada =
+                0;
         }
     }
 
@@ -24,34 +26,39 @@ void inicializarTablero(Tablero *tablero)
 
 void inicializarFlota(Tablero *tablero)
 {
-    inicializarBarco(&tablero->barcos[0], 0,
-                     TIPO_PORTAVIONES);
+    inicializarBarco(
+        &tablero->barcos[0], 0, TIPO_PORTAVIONES);
 
-    inicializarBarco(&tablero->barcos[1], 1,
-                     TIPO_CRUCERO);
+    inicializarBarco(
+        &tablero->barcos[1], 1, TIPO_CRUCERO);
 
-    inicializarBarco(&tablero->barcos[2], 2,
-                     TIPO_CRUCERO);
+    inicializarBarco(
+        &tablero->barcos[2], 2, TIPO_CRUCERO);
 
-    inicializarBarco(&tablero->barcos[3], 3,
-                     TIPO_PATRULLERO);
+    inicializarBarco(
+        &tablero->barcos[3], 3, TIPO_PATRULLERO);
 
-    inicializarBarco(&tablero->barcos[4], 4,
-                     TIPO_PATRULLERO);
+    inicializarBarco(
+        &tablero->barcos[4], 4, TIPO_PATRULLERO);
 
-    inicializarBarco(&tablero->barcos[5], 5,
-                     TIPO_PATRULLERO);
+    inicializarBarco(
+        &tablero->barcos[5], 5, TIPO_PATRULLERO);
 }
 
 int coordenadasValidas(int fila, int columna)
 {
-    return fila >= 0 && fila < TAM_TABLERO &&
-           columna >= 0 && columna < TAM_TABLERO;
+    return fila >= 0
+        && fila < TAM_TABLERO
+        && columna >= 0
+        && columna < TAM_TABLERO;
 }
 
-int posicionValida(const Tablero *tablero, int idBarco,
-                   int fila, int columna,
-                   Orientacion orientacion)
+int posicionValida(
+    const Tablero *tablero,
+    int idBarco,
+    int fila,
+    int columna,
+    Orientacion orientacion)
 {
     int i;
     int filaActual;
@@ -63,8 +70,8 @@ int posicionValida(const Tablero *tablero, int idBarco,
         return 0;
     }
 
-    if (orientacion != HORIZONTAL &&
-        orientacion != VERTICAL)
+    if (orientacion != HORIZONTAL
+        && orientacion != VERTICAL)
     {
         return 0;
     }
@@ -95,13 +102,15 @@ int posicionValida(const Tablero *tablero, int idBarco,
             columnaActual += i;
         }
 
-        if (!coordenadasValidas(filaActual, columnaActual))
+        if (!coordenadasValidas(
+            filaActual, columnaActual))
         {
             return 0;
         }
 
-        if (tablero->casillas[filaActual][columnaActual]
-            .idBarco != SIN_BARCO)
+        if (tablero->casillas[filaActual]
+                             [columnaActual].idBarco
+            != SIN_BARCO)
         {
             return 0;
         }
@@ -110,24 +119,36 @@ int posicionValida(const Tablero *tablero, int idBarco,
     return 1;
 }
 
-int colocarBarco(Tablero *tablero, int idBarco,
-                 int fila, int columna,
-                 Orientacion orientacion)
+int colocarBarco(
+    Tablero *tablero,
+    int idBarco,
+    int fila,
+    int columna,
+    Orientacion orientacion)
 {
     int i;
     int filaActual;
     int columnaActual;
 
-    if (!posicionValida(tablero, idBarco, fila,
-                        columna, orientacion))
+    if (!posicionValida(
+        tablero,
+        idBarco,
+        fila,
+        columna,
+        orientacion))
     {
         return 0;
     }
 
-    posicionarBarco(&tablero->barcos[idBarco],
-                    fila, columna, orientacion);
+    posicionarBarco(
+        &tablero->barcos[idBarco],
+        fila,
+        columna,
+        orientacion);
 
-    for (i = 0; i < tablero->barcos[idBarco].longitud; i++)
+    for (i = 0;
+         i < tablero->barcos[idBarco].longitud;
+         i++)
     {
         filaActual = fila;
         columnaActual = columna;
@@ -141,8 +162,9 @@ int colocarBarco(Tablero *tablero, int idBarco,
             columnaActual += i;
         }
 
-        tablero->casillas[filaActual][columnaActual]
-            .idBarco = idBarco;
+        tablero->casillas[filaActual]
+                         [columnaActual].idBarco =
+            idBarco;
     }
 
     return 1;
@@ -153,6 +175,7 @@ void colocarBarcosAleatoriamente(Tablero *tablero)
     int idBarco;
     int fila;
     int columna;
+
     Orientacion orientacion;
 
     for (idBarco = 0; idBarco < NUM_BARCOS; idBarco++)
@@ -167,11 +190,17 @@ void colocarBarcosAleatoriamente(Tablero *tablero)
             fila = rand() % TAM_TABLERO;
             columna = rand() % TAM_TABLERO;
 
-            orientacion = rand() % 2 == 0
-                          ? HORIZONTAL : VERTICAL;
+            orientacion =
+                rand() % 2 == 0
+                ? HORIZONTAL
+                : VERTICAL;
 
-        } while (!colocarBarco(tablero, idBarco,
-                               fila, columna, orientacion));
+        } while (!colocarBarco(
+            tablero,
+            idBarco,
+            fila,
+            columna,
+            orientacion));
     }
 }
 
@@ -193,9 +222,11 @@ static char obtenerSimboloBarco(TipoBarco tipo)
     }
 }
 
-static char obtenerSimboloCasilla(const Tablero *tablero,
-                                  int fila, int columna,
-                                  int ocultarBarcos)
+static char obtenerSimboloCasilla(
+    const Tablero *tablero,
+    int fila,
+    int columna,
+    int ocultarBarcos)
 {
     Casilla casilla = tablero->casillas[fila][columna];
 
@@ -204,6 +235,12 @@ static char obtenerSimboloCasilla(const Tablero *tablero,
         if (casilla.idBarco == SIN_BARCO)
         {
             return DISPARO_AGUA;
+        }
+
+        if (estaHundido(
+            &tablero->barcos[casilla.idBarco]))
+        {
+            return HUNDIDO;
         }
 
         return IMPACTO;
@@ -218,8 +255,9 @@ static char obtenerSimboloCasilla(const Tablero *tablero,
         tablero->barcos[casilla.idBarco].tipo);
 }
 
-static void imprimirTablero(const Tablero *tablero,
-                            int ocultarBarcos)
+static void imprimirTablero(
+    const Tablero *tablero,
+    int ocultarBarcos)
 {
     int fila;
     int columna;
@@ -244,10 +282,16 @@ static void imprimirTablero(const Tablero *tablero,
     {
         printf(" %c |", 'A' + fila);
 
-        for (columna = 0; columna < TAM_TABLERO; columna++)
+        for (columna = 0;
+             columna < TAM_TABLERO;
+             columna++)
         {
-            printf(" %c ", obtenerSimboloCasilla(
-                tablero, fila, columna, ocultarBarcos));
+            printf(" %c ",
+                obtenerSimboloCasilla(
+                    tablero,
+                    fila,
+                    columna,
+                    ocultarBarcos));
         }
 
         printf("|\n");

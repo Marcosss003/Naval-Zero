@@ -1,90 +1,98 @@
 
 #include <stdio.h>
 #include <string.h>
+
 #include "menu.h"
 
 void mostrarMenu(void)
 {
-    printf("\n");
-    printf("============================================\n");
-    printf("                                            \n");
-    printf("           N A V A L   Z E R O              \n");
-    printf("                                            \n");
-    printf("           TACTICAL NAVAL COMBAT            \n");
-    printf("             MAGASA INTERACTIVE             \n");
-    printf("                                            \n");
-    printf("       Version 0.2.0 - Combat Update        \n");
-    printf("                                            \n");
-    printf("============================================\n");
+    printf("\n==========================================\n");
+    printf("               NAVAL ZERO\n");
+    printf("          TACTICAL NAVAL COMBAT\n");
+    printf("            MAGASA INTERACTIVE\n");
+    printf("==========================================\n");
 
-    printf("\n              MENU PRINCIPAL\n\n");
+    printf(" Version 0.3.0 - Artificial Intelligence\n");
 
-    printf("    [1] Jugar\n");
-    printf("    [2] Mejores puntuaciones\n");
-    printf("    [3] Salir\n");
+    printf("==========================================\n");
 
-    printf("\n============================================\n");
-    printf("Selecciona una opcion: ");
+    printf("\n[1] Jugar\n");
+    printf("[2] Mejores puntuaciones\n");
+    printf("[3] Salir\n");
+
+    printf("\n==========================================\n");
+    printf(" MODOS DE JUEGO DISPONIBLES\n");
+    printf("------------------------------------------\n");
+
+    printf(" Jugador vs Jugador\n");
+    printf(" Jugador vs Ordenador\n");
+    printf(" Dificultades: Facil / Normal / Dificil\n");
+
+    printf("==========================================\n");
+
+    printf("\nSelecciona una opcion: ");
 }
 
 int leerOpcion(void)
 {
     char entrada[32];
+
     int caracter;
 
-    while (1)
+    if (fgets(entrada, sizeof(entrada), stdin) == NULL)
     {
-        if (fgets(entrada, sizeof(entrada), stdin) == NULL)
-        {
-            return 3;
-        }
-
-        if (strchr(entrada, '\n') == NULL && !feof(stdin))
-        {
-            while ((caracter = getchar()) != '\n' &&
-                   caracter != EOF)
-            {
-            }
-        }
-        else
-        {
-            entrada[strcspn(entrada, "\n")] = '\0';
-
-            if (strcmp(entrada, "1") == 0)
-            {
-                return 1;
-            }
-
-            if (strcmp(entrada, "2") == 0)
-            {
-                return 2;
-            }
-
-            if (strcmp(entrada, "3") == 0)
-            {
-                return 3;
-            }
-        }
-
-        printf("Opcion no valida. Intentalo de nuevo: ");
+        return 3;
     }
+
+    if (strchr(entrada, '\n') == NULL)
+    {
+        if (!feof(stdin))
+        {
+            while ((caracter = getchar()) != '\n'
+                   && caracter != EOF)
+            {
+            }
+
+            return 0;
+        }
+    }
+
+    entrada[strcspn(entrada, "\r\n")] = '\0';
+
+    if (strcmp(entrada, "1") == 0)
+    {
+        return 1;
+    }
+
+    if (strcmp(entrada, "2") == 0)
+    {
+        return 2;
+    }
+
+    if (strcmp(entrada, "3") == 0)
+    {
+        return 3;
+    }
+
+    return 0;
 }
 
 void mostrarPuntuaciones(void)
 {
     int caracter;
 
-    printf("\n============================================\n");
-    printf("            MEJORES PUNTUACIONES            \n");
-    printf("============================================\n");
+    printf("\n==========================================\n");
+    printf("          MEJORES PUNTUACIONES\n");
+    printf("==========================================\n");
 
-    printf("\nFuncion en desarrollo.\n");
-    printf("Disponible en una futura actualizacion.\n");
+    printf("\nFuncionalidad en desarrollo.\n");
+
+    printf("\nDisponible en futuras versiones.\n");
 
     printf("\nPulsa ENTER para volver al menu principal...");
 
-    while ((caracter = getchar()) != '\n' &&
-           caracter != EOF)
+    while ((caracter = getchar()) != '\n'
+           && caracter != EOF)
     {
     }
 }

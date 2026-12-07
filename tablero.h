@@ -14,17 +14,21 @@
 #define PATRULLERO 'T'
 #define IMPACTO 'X'
 #define DISPARO_AGUA 'O'
+#define HUNDIDO 'H'
 
 typedef struct
 {
     int idBarco;
     int disparada;
+
 } Casilla;
 
 typedef struct
 {
     Casilla casillas[TAM_TABLERO][TAM_TABLERO];
+
     Barco barcos[NUM_BARCOS];
+
 } Tablero;
 
 void inicializarTablero(Tablero *tablero);
@@ -33,13 +37,19 @@ void inicializarFlota(Tablero *tablero);
 
 int coordenadasValidas(int fila, int columna);
 
-int posicionValida(const Tablero *tablero, int idBarco,
-                   int fila, int columna,
-                   Orientacion orientacion);
+int posicionValida(
+    const Tablero *tablero,
+    int idBarco,
+    int fila,
+    int columna,
+    Orientacion orientacion);
 
-int colocarBarco(Tablero *tablero, int idBarco,
-                 int fila, int columna,
-                 Orientacion orientacion);
+int colocarBarco(
+    Tablero *tablero,
+    int idBarco,
+    int fila,
+    int columna,
+    Orientacion orientacion);
 
 void colocarBarcosAleatoriamente(Tablero *tablero);
 
