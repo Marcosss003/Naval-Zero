@@ -1,123 +1,194 @@
 #include "raylib.h"
 #include "graficos.h"
 #include "escenas.h"
+#include "ui.h"
+#include "menu_grafico.h"
+#include "contexto_grafico.h"
+#include "modo_grafico.h"
+#include "dificultad_grafica.h"
 
-static void actualizarEscena(GestorEscenas *gestor)
+/* Nombre de la dificultad */
+
+static const char *nombreDificultadGrafica(
+    DificultadIA dificultad
+)
 {
-    if (IsKeyPressed(KEY_ONE))
+    switch (dificultad)
     {
-        cambiarEscena(gestor, ESCENA_MENU_PRINCIPAL);
-    }
-    else if (IsKeyPressed(KEY_TWO))
-    {
-        cambiarEscena(gestor, ESCENA_MODO_JUEGO);
-    }
-    else if (IsKeyPressed(KEY_THREE))
-    {
-        cambiarEscena(gestor, ESCENA_DIFICULTAD);
-    }
-    else if (IsKeyPressed(KEY_FOUR))
-    {
-        cambiarEscena(gestor, ESCENA_COLOCACION);
-    }
-    else if (IsKeyPressed(KEY_FIVE))
-    {
-        cambiarEscena(gestor, ESCENA_COMBATE);
-    }
-    else if (IsKeyPressed(KEY_SIX))
-    {
-        cambiarEscena(gestor, ESCENA_RESULTADOS);
-    }
-    else if (IsKeyPressed(KEY_SEVEN))
-    {
-        cambiarEscena(gestor, ESCENA_PUNTUACIONES);
-    }
-    else if (IsKeyPressed(KEY_EIGHT))
-    {
-        cambiarEscena(gestor, ESCENA_SALIR);
+        case IA_FACIL:
+            return "FACIL";
+
+        case IA_NORMAL:
+            return "NORMAL";
+
+        case IA_DIFICIL:
+            return "DIFICIL";
+
+        default:
+            return "DESCONOCIDA";
     }
 }
 
-static void dibujarEscena(const GestorEscenas *gestor)
+/* Pantallas provisionales */
+
+static void dibujarEscenaProvisional(
+    ContextoGrafico *contexto
+)
 {
-    const Color fondo = {7, 21, 29, 255};
-    const Color principal = {117, 225, 176, 255};
-    const Color secundario = {181, 229, 220, 255};
+    TipoEscena escena =
+        obtenerEscenaActual(
+            &contexto->escenas
+        );
 
-    const char *nombreActual =
-        obtenerNombreEscena(obtenerEscenaActual(gestor));
+    const char *nombreEscena =
+        obtenerNombreEscena(escena);
 
-    const char *nombreAnterior =
-        obtenerNombreEscena(obtenerEscenaAnterior(gestor));
+    Rectangle botonVolver =
+    {
+        440,
+        490,
+        400,
+        60
+    };
 
-    ClearBackground(fondo);
+    ClearBackground(UI_FONDO);
 
-    DrawText(
-        "NAVAL ZERO",
-        (ANCHO_VENTANA - MeasureText("NAVAL ZERO", 64)) / 2,
-        70,
-        64,
-        principal
+    dibujarEncabezado(nombreEscena);
+
+    dibujarTextoCentrado(
+        "PANTALLA EN DESARROLLO",
+        ANCHO_VENTANA / 2,
+        260,
+        32,
+        UI_PRINCIPAL
     );
 
-    DrawText(
-        "SCENE MANAGER",
-        (ANCHO_VENTANA - MeasureText("SCENE MANAGER", 24)) / 2,
-        150,
-        24,
-        secundario
-    );
-
-    DrawLine(
-        100,
-        200,
-        ANCHO_VENTANA - 100,
-        200,
-        secundario
-    );
-
-    DrawText(
-        nombreActual,
-        (ANCHO_VENTANA - MeasureText(nombreActual, 40)) / 2,
-        280,
-        40,
-        principal
-    );
-
-    DrawText(
-        TextFormat("Escena anterior: %s", nombreAnterior),
-        100,
-        370,
+    dibujarTextoCentrado(
+        "Disponible proximamente",
+        ANCHO_VENTANA / 2,
+        320,
         20,
-        secundario
+        UI_SECUNDARIO
     );
 
-    DrawText("1 - Menu principal", 100, 430, 20, secundario);
-    DrawText("2 - Modo de juego", 100, 460, 20, secundario);
-    DrawText("3 - Dificultad", 100, 490, 20, secundario);
-    DrawText("4 - Colocacion", 100, 520, 20, secundario);
+    if (escena == ESCENA_COLOCACION)
+    {
+        dibujarTextoCentrado(
+            contexto->modo == MODO_PVP
+                ? "Modo seleccionado: PvP"
+                : "Modo seleccionado: PvE",
+            ANCHO_VENTANA / 2,
+            370,
+            22,
+            UI_TEXTO
+        );
 
-    DrawText("5 - Combate", 700, 430, 20, secundario);
-    DrawText("6 - Resultados", 700, 460, 20, secundario);
-    DrawText("7 - Puntuaciones", 700, 490, 20, secundario);
-    DrawText("8 - Salir", 700, 520, 20, secundario);
+        if (contexto->modo == MODO_PVE)
+        {
+            dibujarTextoCentrado(
+                TextFormat(
+                    "Dificultad: %s",
+                    nombreDificultadGrafica(
+                        contexto->dificultad
+                    )
+                ),
+                ANCHO_VENTANA / 2,
+                410,
+                22,
+                UI_PRINCIPAL
+            );
+        }
+    }
 
-    DrawText(
-        "v0.4.0 - Graphics Update",
-        20,
-        ALTO_VENTANA - 35,
-        18,
-        secundario
-    );
+    if (dibujarBoton(
+            botonVolver,
+            "VOLVER",
+            1))
+    {
+        if (escena == ESCENA_COLOCACION)
+        {
+            if (contexto->modo == MODO_PVE)
+            {
+                cambiarEscena(
+                    &contexto->escenas,
+                    ESCENA_DIFICULTAD
+                );
+            }
+            else
+            {
+                cambiarEscena(
+                    &contexto->escenas,
+                    ESCENA_MODO_JUEGO
+                );
+            }
+        }
+        else
+        {
+            cambiarEscena(
+                &contexto->escenas,
+                ESCENA_MENU_PRINCIPAL
+            );
+        }
+    }
 
-    DrawFPS(20, 20);
+    dibujarPiePantalla();
 }
+
+/* Gestion del renderizado */
+
+static void dibujarEscena(
+    ContextoGrafico *contexto
+)
+{
+    switch (obtenerEscenaActual(
+                &contexto->escenas))
+    {
+        case ESCENA_MENU_PRINCIPAL:
+
+            dibujarMenuGrafico(
+                &contexto->escenas
+            );
+
+            break;
+
+        case ESCENA_MODO_JUEGO:
+
+            dibujarSeleccionModo(contexto);
+
+            break;
+
+        case ESCENA_DIFICULTAD:
+
+            dibujarSeleccionDificultad(
+                contexto
+            );
+
+            break;
+
+        case ESCENA_COLOCACION:
+        case ESCENA_COMBATE:
+        case ESCENA_RESULTADOS:
+        case ESCENA_PUNTUACIONES:
+
+            dibujarEscenaProvisional(
+                contexto
+            );
+
+            break;
+
+        case ESCENA_SALIR:
+
+            break;
+    }
+}
+
+/* Bucle principal grafico */
 
 void iniciarInterfazGrafica(void)
 {
-    GestorEscenas gestor;
+    ContextoGrafico contexto;
 
-    inicializarEscenas(&gestor);
+    inicializarContextoGrafico(&contexto);
 
     InitWindow(
         ANCHO_VENTANA,
@@ -128,18 +199,13 @@ void iniciarInterfazGrafica(void)
     SetTargetFPS(FPS_OBJETIVO);
 
     while (!WindowShouldClose() &&
-           obtenerEscenaActual(&gestor) != ESCENA_SALIR)
+           obtenerEscenaActual(
+               &contexto.escenas
+           ) != ESCENA_SALIR)
     {
-        actualizarEscena(&gestor);
-
-        if (obtenerEscenaActual(&gestor) == ESCENA_SALIR)
-        {
-            break;
-        }
-
         BeginDrawing();
 
-        dibujarEscena(&gestor);
+        dibujarEscena(&contexto);
 
         EndDrawing();
     }
