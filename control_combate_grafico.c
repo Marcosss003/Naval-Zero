@@ -41,6 +41,32 @@ static void limpiarResultadoCombateGrafico(
     control->hayResultado = 0;
 }
 
+/* Registrar el resultado de un disparo */
+
+static void registrarResultadoCombateGrafico(
+    ControlCombateGrafico *control,
+    int atacante,
+    int fila,
+    int columna,
+    ResultadoDisparo resultado,
+    int jugadorVisible
+)
+{
+    control->ultimaFila = fila;
+    control->ultimaColumna = columna;
+
+    control->ultimoAtacante = atacante;
+
+    control->ultimoResultado = resultado;
+
+    control->hayResultado = 1;
+
+    control->jugadorVisible = jugadorVisible;
+
+    control->estado =
+        COMBATE_GRAFICO_MOSTRANDO_RESULTADO;
+}
+
 /* Inicializar el controlador */
 
 void inicializarControlCombateGrafico(
@@ -159,6 +185,50 @@ int puedeDispararCombateGrafico(
     return 1;
 }
 
+/* Comprobar si la inteligencia artificial puede disparar */
+
+int puedeDispararIACombateGrafico(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+)
+{
+    if (control == NULL ||
+        partida == NULL)
+    {
+        return 0;
+    }
+
+    if (control->estado !=
+        COMBATE_GRAFICO_TURNO_IA)
+    {
+        return 0;
+    }
+
+    if (partida->modo != MODO_PVE ||
+        partida->finalizada)
+    {
+        return 0;
+    }
+
+    if (partida->turnoActual != 1)
+    {
+        return 0;
+    }
+
+    if (control->jugadorVisible != 0)
+    {
+        return 0;
+    }
+
+    if (partida->jugadores[0].tipo != JUGADOR_HUMANO ||
+        partida->jugadores[1].tipo != JUGADOR_IA)
+    {
+        return 0;
+    }
+
+    return 1;
+}
+
 /* Seleccionar una casilla enemiga */
 
 int seleccionarObjetivoCombateGrafico(
@@ -259,21 +329,63 @@ ResultadoDisparo ejecutarDisparoCombateGrafico(
         return DISPARO_INVALIDO;
     }
 
-    control->ultimaFila = fila;
-    control->ultimaColumna = columna;
+    /* Registrar el resultado conservando la perspectiva */
 
-    control->ultimoAtacante = atacante;
+    registrarResultadoCombateGrafico(
+        control,
+        atacante,
+        fila,
+        columna,
+        resultado,
+        atacante
+    );
 
-    control->ultimoResultado = resultado;
+    return resultado;
+}
 
-    control->hayResultado = 1;
+/* Ejecutar un disparo de la inteligencia artificial */
 
-    /* Conservar la perspectiva del atacante */
+ResultadoDisparo ejecutarDisparoIACombateGrafico(
+    ControlCombateGrafico *control,
+    Partida *partida
+)
+{
+    if (!puedeDispararIACombateGrafico(
+        control,
+        partida
+    ))
+    {
+        return DISPARO_INVALIDO;
+    }
 
-    control->jugadorVisible = atacante;
+    CoordenadaIA objetivo = {-1, -1};
 
-    control->estado =
-        COMBATE_GRAFICO_MOSTRANDO_RESULTADO;
+    int atacante =
+        partida->turnoActual;
+
+    ResultadoDisparo resultado =
+        ejecutarTurnoIA(
+            partida,
+            &objetivo
+        );
+
+    limpiarObjetivoCombateGrafico(control);
+
+    if (resultado == DISPARO_INVALIDO)
+    {
+        return DISPARO_INVALIDO;
+    }
+
+    /* Registrar el ataque desde la perspectiva humana */
+
+    registrarResultadoCombateGrafico(
+        control,
+        atacante,
+        objetivo.fila,
+        objetivo.columna,
+        resultado,
+        0
+    );
 
     return resultado;
 }

@@ -7,8 +7,10 @@ Clear-Host
 $script:ModulosSuperados = 0
 $script:PruebasSuperadas = 0
 
-$TotalModulos = 18
-$TotalPruebas = 304
+$TotalModulos = 23
+$TotalPruebas = 407
+
+$CronometroTotal = [System.Diagnostics.Stopwatch]::StartNew()
 
 $BibliotecasGraficas = @(
     "-lraylib",
@@ -41,6 +43,17 @@ $ModulosAccionesCombate = @(
     "control_combate_grafico.c"
 )
 
+$ModulosIAGrafica = @(
+    "ia_grafica.c",
+    "control_combate_grafico.c"
+)
+
+$ModulosFinalPvE = @(
+    "victoria_grafica.c",
+    "ia_grafica.c",
+    "control_combate_grafico.c"
+)
+
 function EjecutarPruebas
 {
     param(
@@ -48,7 +61,8 @@ function EjecutarPruebas
         [string[]]$Archivos,
         [string]$Ejecutable,
         [int]$Cantidad,
-        [string[]]$Bibliotecas = @()
+        [string[]]$Bibliotecas = @(),
+        [switch]$Optimizar
     )
 
     Write-Host ""
@@ -56,36 +70,80 @@ function EjecutarPruebas
     Write-Host "MODULO: $Modulo" -ForegroundColor Cyan
     Write-Host "====================================" -ForegroundColor Cyan
 
+    # Comprobar la existencia de los archivos fuente
+
+    foreach ($Archivo in $Archivos)
+    {
+        if (-not (Test-Path -LiteralPath $Archivo -PathType Leaf))
+        {
+            throw "Archivo no encontrado en ${Modulo}: $Archivo"
+        }
+    }
+
+    # Configurar las opciones de compilacion
+
+    $Opciones = @(
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "-std=c17"
+    )
+
+    if ($Optimizar)
+    {
+        $Opciones += "-O2"
+    }
+
+    # Compilar el modulo
+
     Write-Host "Compilando..."
 
-    & gcc -Wall -Wextra -Wpedantic -std=c17 `
-        @Archivos -o $Ejecutable @Bibliotecas
+    & gcc @Opciones @Archivos -o $Ejecutable @Bibliotecas
 
     if ($LASTEXITCODE -ne 0)
     {
         throw "Error de compilacion en $Modulo"
     }
 
+    # Medir el tiempo de ejecucion
+
     Write-Host "Ejecutando pruebas..."
+
+    $CronometroModulo = [System.Diagnostics.Stopwatch]::StartNew()
 
     & ".\$Ejecutable"
 
-    if ($LASTEXITCODE -ne 0)
+    $CodigoSalida = $LASTEXITCODE
+
+    $CronometroModulo.Stop()
+
+    if ($CodigoSalida -ne 0)
     {
         throw "Error durante las pruebas de $Modulo"
     }
 
+    # Registrar las pruebas superadas
+
     $script:ModulosSuperados++
     $script:PruebasSuperadas += $Cantidad
 
+    $TiempoModulo = "{0:F3}" -f $CronometroModulo.Elapsed.TotalSeconds
+
+    Write-Host ""
     Write-Host "[OK] Modulo superado: $Modulo" -ForegroundColor Green
+    Write-Host "Grupos de pruebas: $Cantidad/$Cantidad"
+    Write-Host "Tiempo de ejecucion: $TiempoModulo segundos"
+    Write-Host "Progreso: $ModulosSuperados/$TotalModulos modulos"
 }
 
 Write-Host "====================================" -ForegroundColor Cyan
 Write-Host "          NAVAL ZERO" -ForegroundColor Cyan
 Write-Host "       AUTOMATED TEST SUITE" -ForegroundColor Cyan
 Write-Host "====================================" -ForegroundColor Cyan
+
 Write-Host "Version: 0.4.0 - Graphics Update"
+Write-Host "Modulos previstos: $TotalModulos"
+Write-Host "Grupos de pruebas previstos: $TotalPruebas"
 
 # 1. Barco
 
@@ -325,6 +383,82 @@ EjecutarPruebas `
     -Cantidad 20 `
     -Bibliotecas $BibliotecasGraficas
 
+# 19. Controlador grafico de IA
+
+EjecutarPruebas `
+    -Modulo "Controlador grafico de IA" `
+    -Archivos (
+        @(
+            "tests/test_control_ia_grafica.c",
+            "control_combate_grafico.c"
+        ) +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_control_ia_grafica.exe" `
+    -Cantidad 25
+
+# 20. Temporizador grafico de IA
+
+EjecutarPruebas `
+    -Modulo "Temporizador grafico de IA" `
+    -Archivos (
+        @("tests/test_ia_grafica.c") +
+        $ModulosIAGrafica +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_ia_grafica.exe" `
+    -Cantidad 30 `
+    -Bibliotecas @("-lm")
+
+# 21. Ataques enemigos
+
+EjecutarPruebas `
+    -Modulo "Ataques enemigos" `
+    -Archivos @(
+        "tests/test_ataques_enemigos.c",
+        "resultado_grafico.c",
+        "tablero_grafico.c",
+        "ui.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_ataques_enemigos.exe" `
+    -Cantidad 20 `
+    -Bibliotecas $BibliotecasGraficas
+
+# 22. Final de partida PvE
+
+EjecutarPruebas `
+    -Modulo "Final de partida PvE" `
+    -Archivos (
+        @("tests/test_final_pve.c") +
+        $ModulosFinalPvE +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_final_pve.exe" `
+    -Cantidad 25 `
+    -Bibliotecas @("-lm")
+
+# 23. Simulaciones completas PvE
+
+EjecutarPruebas `
+    -Modulo "Simulaciones completas PvE" `
+    -Archivos (
+        @("tests/test_simulaciones_pve.c") +
+        $ModulosFinalPvE +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_simulaciones_pve.exe" `
+    -Cantidad 3 `
+    -Bibliotecas @("-lm") `
+    -Optimizar
+
+# Detener el cronometro general
+
+$CronometroTotal.Stop()
+
+$TiempoTotal = "{0:F3}" -f $CronometroTotal.Elapsed.TotalSeconds
+
 # Resumen final
 
 Write-Host ""
@@ -333,9 +467,9 @@ Write-Host "          RESUMEN FINAL" -ForegroundColor Cyan
 Write-Host "====================================" -ForegroundColor Cyan
 
 Write-Host "Version: 0.4.0"
-
 Write-Host "Modulos superados: $ModulosSuperados/$TotalModulos"
-Write-Host "Pruebas superadas: $PruebasSuperadas/$TotalPruebas"
+Write-Host "Grupos de pruebas superados: $PruebasSuperadas/$TotalPruebas"
+Write-Host "Tiempo total: $TiempoTotal segundos"
 
 if (
     $ModulosSuperados -ne $TotalModulos -or
@@ -356,6 +490,17 @@ Write-Host "Disparos graficos simulados: 144000"
 Write-Host "Turnos consecutivos de privacidad PvP: 100"
 Write-Host "Victorias adicionales simuladas: 100"
 Write-Host "Casillas verificadas como objetivos: 144"
+
+Write-Host ""
+Write-Host "INTEGRACION GRAFICA DE IA" -ForegroundColor Cyan
+
+Write-Host "Simulaciones del controlador de IA: 300"
+Write-Host "Simulaciones del temporizador: 1200"
+Write-Host "Frecuencias verificadas: 30, 60, 120 y 144 FPS"
+Write-Host "Combinaciones de ataques enemigos: 1728"
+Write-Host "Combinaciones de resultados finales: 8"
+Write-Host "Partidas completas PvE: 3000"
+Write-Host "Partidas por dificultad: 1000"
 
 Write-Host ""
 Write-Host "[OK] TODAS LAS PRUEBAS SUPERADAS." -ForegroundColor Green

@@ -6,6 +6,8 @@
 #include "objetivo_grafico.h"
 #include "resultado_grafico.h"
 #include "privacidad_grafica.h"
+#include "panel_ia_grafica.h"
+#include "panel_victoria_grafica.h"
 #include "ui.h"
 
 /* Inicializar la pantalla de combate */
@@ -123,12 +125,26 @@ static void dibujarEstadoCombate(
     }
 }
 
-/* Dibujar el objetivo o el ultimo resultado */
+/* Dibujar el objetivo, resultado o progreso de IA */
 
 static void dibujarInformacionObjetivo(
-    const ControlCombateGrafico *control
+    const ControlCombateGrafico *control,
+    const IAGrafica *iaGrafica
 )
 {
+    if (
+        iaGrafica != NULL &&
+        panelIAGraficaVisible(control)
+    )
+    {
+        dibujarPanelIAGrafica(
+            iaGrafica,
+            control
+        );
+
+        return;
+    }
+
     if (resultadoGraficoVisible(control))
     {
         dibujarPanelResultadoGrafico(control);
@@ -262,25 +278,31 @@ static AccionCombateGrafico dibujarBotonesCombate(
     }
     else
     {
-        textoContinuar = "CLIC EN RADAR";
+        textoContinuar = "APUNTAR";
     }
 
-    if (dibujarBoton(
-        botonContinuar,
-        textoContinuar,
-        mostrarResultado
-    ))
-    {
-        return ACCION_COMBATE_CONTINUAR;
-    }
+    int continuarPulsado =
+        dibujarBoton(
+            botonContinuar,
+            textoContinuar,
+            mostrarResultado
+        );
 
-    if (dibujarBoton(
-        botonAbandonar,
-        "ABANDONAR",
-        !partida->finalizada
-    ))
+    int abandonarPulsado =
+        dibujarBoton(
+            botonAbandonar,
+            "ABANDONAR",
+            !partida->finalizada
+        );
+
+    if (abandonarPulsado)
     {
         return ACCION_COMBATE_ABANDONAR;
+    }
+
+    if (continuarPulsado)
+    {
+        return ACCION_COMBATE_CONTINUAR;
     }
 
     return ACCION_COMBATE_NINGUNA;
@@ -292,7 +314,8 @@ static AccionCombateGrafico dibujarPanelCombate(
     const ControlCombateGrafico *control,
     const Partida *partida,
     const Jugador *jugador,
-    const Tablero *tableroEnemigo
+    const Tablero *tableroEnemigo,
+    const IAGrafica *iaGrafica
 )
 {
     Rectangle panel =
@@ -329,7 +352,10 @@ static AccionCombateGrafico dibujarPanelCombate(
 
     dibujarEstadoCombate(control);
 
-    dibujarInformacionObjetivo(control);
+    dibujarInformacionObjetivo(
+        control,
+        iaGrafica
+    );
 
     dibujarSeparador(
         548,
@@ -483,7 +509,8 @@ static AccionCombateGrafico dibujarPrivacidadCombate(
 
 AccionCombateGrafico dibujarCombateGrafico(
     CombateGrafico *combate,
-    const Partida *partida
+    const Partida *partida,
+    const IAGrafica *iaGrafica
 )
 {
     if (
@@ -496,8 +523,6 @@ AccionCombateGrafico dibujarCombateGrafico(
 
     ControlCombateGrafico *control =
         &combate->control;
-
-    /* La privacidad tiene prioridad absoluta */
 
     if (
         control->estado ==
@@ -515,8 +540,6 @@ AccionCombateGrafico dibujarCombateGrafico(
     dibujarEncabezado(
         "OPERACIONES NAVALES"
     );
-
-    /* Proteger la informacion privada */
 
     if (!perspectivaCombateValida(control))
     {
@@ -545,8 +568,6 @@ AccionCombateGrafico dibujarCombateGrafico(
 
     const Tablero *tableroEnemigo =
         &partida->jugadores[indiceEnemigo].tablero;
-
-    /* Actualizar la seleccion del objetivo */
 
     AccionObjetivoGrafico accionObjetivo =
         detectarAccionObjetivoGrafico(
@@ -605,12 +626,18 @@ AccionCombateGrafico dibujarCombateGrafico(
             control,
             partida,
             jugador,
-            tableroEnemigo
+            tableroEnemigo,
+            iaGrafica
         );
 
-    dibujarPiePantalla();
+    /* Mostrar la victoria o derrota si corresponde */
 
-    /* Priorizar las acciones del panel */
+    dibujarPanelVictoriaGrafica(
+        control,
+        partida
+    );
+
+    dibujarPiePantalla();
 
     if (accionPanel != ACCION_COMBATE_NINGUNA)
     {

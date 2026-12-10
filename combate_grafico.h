@@ -3,6 +3,7 @@
 
 #include "control_combate_grafico.h"
 #include "tablero_grafico.h"
+#include "ia_grafica.h"
 
 typedef enum
 {
@@ -30,7 +31,8 @@ void inicializarCombateGrafico(
 
 AccionCombateGrafico dibujarCombateGrafico(
     CombateGrafico *combate,
-    const Partida *partida
+    const Partida *partida,
+    const IAGrafica *iaGrafica
 );
 
 #endif

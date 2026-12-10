@@ -29,6 +29,19 @@ int victoriaGraficaVisible(
     const Partida *partida
 );
 
+ResultadoFinalGrafico obtenerResultadoFinalVisible(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+);
+
+const char *obtenerTextoFinalGrafico(
+    ResultadoFinalGrafico resultado
+);
+
+const char *obtenerDescripcionFinalGrafico(
+    ResultadoFinalGrafico resultado
+);
+
 int combateListoParaResultados(
     const ControlCombateGrafico *control,
     const Partida *partida

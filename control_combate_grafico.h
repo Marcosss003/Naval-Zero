@@ -48,6 +48,11 @@ int puedeDispararCombateGrafico(
     const Partida *partida
 );
 
+int puedeDispararIACombateGrafico(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+);
+
 int seleccionarObjetivoCombateGrafico(
     ControlCombateGrafico *control,
     const Partida *partida,
@@ -56,6 +61,11 @@ int seleccionarObjetivoCombateGrafico(
 );
 
 ResultadoDisparo ejecutarDisparoCombateGrafico(
+    ControlCombateGrafico *control,
+    Partida *partida
+);
+
+ResultadoDisparo ejecutarDisparoIACombateGrafico(
     ControlCombateGrafico *control,
     Partida *partida
 );

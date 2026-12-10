@@ -20,6 +20,10 @@ DestinoResultadoGrafico obtenerDestinoResultadoGrafico(
     const ControlCombateGrafico *control
 );
 
+int resultadoRecibidoGrafico(
+    const ControlCombateGrafico *control
+);
+
 const char *obtenerTextoResultadoGrafico(
     ResultadoDisparo resultado
 );
@@ -28,8 +32,16 @@ const char *obtenerDescripcionResultadoGrafico(
     ResultadoDisparo resultado
 );
 
+const char *obtenerDescripcionResultadoRecibidoGrafico(
+    ResultadoDisparo resultado
+);
+
 Color obtenerColorResultadoGrafico(
     ResultadoDisparo resultado
+);
+
+Color obtenerColorMarcoResultadoGrafico(
+    const ControlCombateGrafico *control
 );
 
 void dibujarUltimoDisparoGrafico(

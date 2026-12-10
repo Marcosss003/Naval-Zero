@@ -14,6 +14,7 @@
 #include "combate_grafico.h"
 #include "acciones_combate.h"
 #include "victoria_grafica.h"
+#include "ia_grafica.h"
 
 /* Volver desde la fase de preparacion */
 
@@ -23,6 +24,10 @@ static void cancelarPreparacionGrafica(
 {
     contexto->preparacion.estado =
         PREPARACION_CANCELADA;
+
+    reiniciarIAGrafica(
+        &contexto->iaGrafica
+    );
 
     if (contexto->modo == MODO_PVE)
     {
@@ -157,15 +162,24 @@ static void dibujarEscenaCombate(
     Partida *partida =
         &contexto->partida;
 
+    IAGrafica *iaGrafica =
+        &contexto->iaGrafica;
+
+    /* Guardar el estado al comenzar el fotograma */
+
+    EstadoCombateGrafico estadoAnterior =
+        combate->control.estado;
+
     /* Dibujar y detectar una accion */
 
     AccionCombateGrafico accion =
         dibujarCombateGrafico(
             combate,
-            partida
+            partida,
+            iaGrafica
         );
 
-    /* Procesar la accion detectada */
+    /* Procesar primero las acciones humanas */
 
     procesarAccionCombate(
         combate,
@@ -180,6 +194,8 @@ static void dibujarEscenaCombate(
         COMBATE_GRAFICO_CANCELADO
     )
     {
+        reiniciarIAGrafica(iaGrafica);
+
         contexto->preparacion.estado =
             PREPARACION_CANCELADA;
 
@@ -198,10 +214,49 @@ static void dibujarEscenaCombate(
         partida
     ))
     {
+        reiniciarIAGrafica(iaGrafica);
+
         cambiarEscena(
             &contexto->escenas,
             ESCENA_RESULTADOS
         );
+
+        return;
+    }
+
+    /* Actualizar el temporizador enemigo */
+
+    if (puedeDispararIACombateGrafico(
+        &combate->control,
+        partida
+    ))
+    {
+        float deltaTiempo = 0.0f;
+
+        /* No acumular tiempo del turno anterior */
+
+        if (
+            estadoAnterior ==
+            COMBATE_GRAFICO_TURNO_IA
+        )
+        {
+            deltaTiempo = GetFrameTime();
+        }
+        else
+        {
+            reiniciarIAGrafica(iaGrafica);
+        }
+
+        actualizarIAGrafica(
+            iaGrafica,
+            &combate->control,
+            partida,
+            deltaTiempo
+        );
+    }
+    else
+    {
+        reiniciarIAGrafica(iaGrafica);
     }
 }
 
@@ -369,6 +424,10 @@ static void dibujarEscenaResultados(
         contexto->preparacion.estado =
             PREPARACION_CANCELADA;
 
+        reiniciarIAGrafica(
+            &contexto->iaGrafica
+        );
+
         cambiarEscena(
             &contexto->escenas,
             ESCENA_MENU_PRINCIPAL
@@ -523,6 +582,15 @@ static void gestionarCambioEscena(
         return;
     }
 
+    /* Eliminar cualquier temporizador pendiente */
+
+    if (escenaAnterior == ESCENA_COMBATE)
+    {
+        reiniciarIAGrafica(
+            &contexto->iaGrafica
+        );
+    }
+
     switch (escenaActual)
     {
         case ESCENA_COLOCACION:
@@ -531,6 +599,10 @@ static void gestionarCambioEscena(
                 contexto->modo == MODO_PVP
                     ? IA_NORMAL
                     : contexto->dificultad;
+
+            reiniciarIAGrafica(
+                &contexto->iaGrafica
+            );
 
             iniciarPreparacionGrafica(
                 &contexto->preparacion,
@@ -543,6 +615,10 @@ static void gestionarCambioEscena(
         }
 
         case ESCENA_COMBATE:
+
+            reiniciarIAGrafica(
+                &contexto->iaGrafica
+            );
 
             if (
                 contexto->preparacion.estado ==

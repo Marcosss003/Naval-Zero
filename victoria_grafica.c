@@ -123,7 +123,80 @@ int victoriaGraficaVisible(
         return 0;
     }
 
+    if (!coordenadasValidas(
+        control->ultimaFila,
+        control->ultimaColumna
+    ))
+    {
+        return 0;
+    }
+
     return 1;
+}
+
+/* Obtener el resultado final que debe mostrarse */
+
+ResultadoFinalGrafico obtenerResultadoFinalVisible(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+)
+{
+    if (!victoriaGraficaVisible(
+        control,
+        partida
+    ))
+    {
+        return VICTORIA_GRAFICA_NINGUNA;
+    }
+
+    return obtenerResultadoFinalGrafico(
+        partida,
+        control->jugadorVisible
+    );
+}
+
+/* Obtener el titulo del resultado final */
+
+const char *obtenerTextoFinalGrafico(
+    ResultadoFinalGrafico resultado
+)
+{
+    switch (resultado)
+    {
+        case VICTORIA_GRAFICA_VICTORIA:
+
+            return "VICTORIA";
+
+        case VICTORIA_GRAFICA_DERROTA:
+
+            return "DERROTA";
+
+        default:
+
+            return "";
+    }
+}
+
+/* Obtener la descripcion del resultado final */
+
+const char *obtenerDescripcionFinalGrafico(
+    ResultadoFinalGrafico resultado
+)
+{
+    switch (resultado)
+    {
+        case VICTORIA_GRAFICA_VICTORIA:
+
+            return "FLOTA ENEMIGA DESTRUIDA";
+
+        case VICTORIA_GRAFICA_DERROTA:
+
+            return "FLOTA PROPIA DESTRUIDA";
+
+        default:
+
+            return "";
+    }
 }
 
 /* Autorizar la transicion a los resultados */

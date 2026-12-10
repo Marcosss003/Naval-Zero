@@ -46,4 +46,10 @@ void inicializarContextoGrafico(
     limpiarObjetivoCombateGrafico(
         &contexto->combate.control
     );
+
+    /* Inicializar el temporizador de la IA */
+
+    inicializarIAGrafica(
+        &contexto->iaGrafica
+    );
 }

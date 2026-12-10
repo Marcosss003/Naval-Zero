@@ -77,6 +77,16 @@ DestinoResultadoGrafico obtenerDestinoResultadoGrafico(
     return DESTINO_RESULTADO_PROPIO;
 }
 
+/* Comprobar si el jugador visible recibio el ataque */
+
+int resultadoRecibidoGrafico(
+    const ControlCombateGrafico *control
+)
+{
+    return obtenerDestinoResultadoGrafico(control)
+           == DESTINO_RESULTADO_PROPIO;
+}
+
 /* Obtener el nombre del resultado */
 
 const char *obtenerTextoResultadoGrafico(
@@ -103,7 +113,7 @@ const char *obtenerTextoResultadoGrafico(
     }
 }
 
-/* Obtener una descripcion tactica */
+/* Obtener una descripcion de un ataque propio */
 
 const char *obtenerDescripcionResultadoGrafico(
     ResultadoDisparo resultado
@@ -122,6 +132,32 @@ const char *obtenerDescripcionResultadoGrafico(
         case RESULTADO_HUNDIMIENTO:
 
             return "BLANCO DESTRUIDO";
+
+        default:
+
+            return "SIN INFORMACION";
+    }
+}
+
+/* Obtener una descripcion de un ataque recibido */
+
+const char *obtenerDescripcionResultadoRecibidoGrafico(
+    ResultadoDisparo resultado
+)
+{
+    switch (resultado)
+    {
+        case RESULTADO_AGUA:
+
+            return "ATAQUE FALLIDO";
+
+        case RESULTADO_IMPACTO:
+
+            return "NUESTRA FLOTA DANADA";
+
+        case RESULTADO_HUNDIMIENTO:
+
+            return "BARCO PROPIO PERDIDO";
 
         default:
 
@@ -149,6 +185,31 @@ Color obtenerColorResultadoGrafico(
         default:
 
             return UI_TEXTO;
+    }
+}
+
+/* Obtener el color del marco segun la perspectiva */
+
+Color obtenerColorMarcoResultadoGrafico(
+    const ControlCombateGrafico *control
+)
+{
+    DestinoResultadoGrafico destino =
+        obtenerDestinoResultadoGrafico(control);
+
+    switch (destino)
+    {
+        case DESTINO_RESULTADO_PROPIO:
+
+            return UI_PELIGRO;
+
+        case DESTINO_RESULTADO_ENEMIGO:
+
+            return UI_PRINCIPAL;
+
+        default:
+
+            return UI_SECUNDARIO;
     }
 }
 
@@ -293,13 +354,18 @@ void dibujarUltimoDisparoGrafico(
         );
 
     Color color =
-        obtenerColorResultadoGrafico(
-            control->ultimoResultado
+        obtenerColorMarcoResultadoGrafico(
+            control
         );
+
+    float opacidad =
+        resultadoRecibidoGrafico(control)
+            ? 0.18f
+            : 0.08f;
 
     DrawRectangleRec(
         casilla,
-        Fade(color, 0.08f)
+        Fade(color, opacidad)
     );
 
     dibujarMarcoResultado(
@@ -319,10 +385,27 @@ void dibujarPanelResultadoGrafico(
         return;
     }
 
-    Color color =
+    int recibido =
+        resultadoRecibidoGrafico(control);
+
+    Color colorResultado =
         obtenerColorResultadoGrafico(
             control->ultimoResultado
         );
+
+    Color colorMarco =
+        obtenerColorMarcoResultadoGrafico(
+            control
+        );
+
+    const char *descripcion =
+        recibido
+            ? obtenerDescripcionResultadoRecibidoGrafico(
+                control->ultimoResultado
+              )
+            : obtenerDescripcionResultadoGrafico(
+                control->ultimoResultado
+              );
 
     Rectangle area =
     {
@@ -334,13 +417,16 @@ void dibujarPanelResultadoGrafico(
 
     DrawRectangleRec(
         area,
-        Fade(color, 0.08f)
+        Fade(
+            colorMarco,
+            recibido ? 0.12f : 0.08f
+        )
     );
 
     DrawRectangleLinesEx(
         area,
         1.0f,
-        Fade(color, 0.65f)
+        Fade(colorMarco, 0.65f)
     );
 
     dibujarTextoCentrado(
@@ -350,7 +436,7 @@ void dibujarPanelResultadoGrafico(
         640,
         319,
         18,
-        color
+        colorResultado
     );
 
     dibujarTextoCentrado(
@@ -362,16 +448,14 @@ void dibujarPanelResultadoGrafico(
         640,
         340,
         16,
-        UI_TEXTO
+        colorMarco
     );
 
     dibujarTextoCentrado(
-        obtenerDescripcionResultadoGrafico(
-            control->ultimoResultado
-        ),
+        descripcion,
         640,
         360,
         12,
-        color
+        colorResultado
     );
 }
