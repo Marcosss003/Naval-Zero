@@ -1,0 +1,629 @@
+#include <stddef.h>
+
+#include "combate_grafico.h"
+#include "barco_grafico.h"
+#include "disparo_grafico.h"
+#include "objetivo_grafico.h"
+#include "resultado_grafico.h"
+#include "privacidad_grafica.h"
+#include "ui.h"
+
+/* Inicializar la pantalla de combate */
+
+void inicializarCombateGrafico(
+    CombateGrafico *combate,
+    const Partida *partida
+)
+{
+    if (combate == NULL)
+    {
+        return;
+    }
+
+    inicializarTableroGrafico(
+        &combate->tableroPropio,
+        80,
+        215,
+        TAM_CASILLA_GRAFICA
+    );
+
+    inicializarTableroGrafico(
+        &combate->tableroEnemigo,
+        768,
+        215,
+        TAM_CASILLA_GRAFICA
+    );
+
+    inicializarControlCombateGrafico(
+        &combate->control,
+        partida
+    );
+}
+
+/* Dibujar una estadistica del panel */
+
+static void dibujarEstadisticaCombate(
+    const char *nombre,
+    const char *valor,
+    int posicionY
+)
+{
+    int tamano = 16;
+
+    DrawText(
+        nombre,
+        548,
+        posicionY,
+        tamano,
+        UI_TEXTO
+    );
+
+    int anchoValor =
+        MeasureText(valor, tamano);
+
+    DrawText(
+        valor,
+        732 - anchoValor,
+        posicionY,
+        tamano,
+        UI_PRINCIPAL
+    );
+}
+
+/* Dibujar el estado actual del combate */
+
+static void dibujarEstadoCombate(
+    const ControlCombateGrafico *control
+)
+{
+    switch (control->estado)
+    {
+        case COMBATE_GRAFICO_ESPERANDO_DISPARO:
+
+            dibujarTextoCentrado(
+                "TU TURNO",
+                640,
+                290,
+                18,
+                UI_PRINCIPAL
+            );
+
+            break;
+
+        case COMBATE_GRAFICO_MOSTRANDO_RESULTADO:
+
+            dibujarTextoCentrado(
+                control->ultimoAtacante ==
+                control->jugadorVisible
+                    ? "ULTIMO DISPARO"
+                    : "DISPARO RECIBIDO",
+                640,
+                290,
+                16,
+                UI_SECUNDARIO
+            );
+
+            break;
+
+        case COMBATE_GRAFICO_TURNO_IA:
+
+            dibujarTextoCentrado(
+                "TURNO DE LA IA",
+                640,
+                290,
+                18,
+                UI_SECUNDARIO
+            );
+
+            break;
+
+        default:
+
+            break;
+    }
+}
+
+/* Dibujar el objetivo o el ultimo resultado */
+
+static void dibujarInformacionObjetivo(
+    const ControlCombateGrafico *control
+)
+{
+    if (resultadoGraficoVisible(control))
+    {
+        dibujarPanelResultadoGrafico(control);
+
+        return;
+    }
+
+    if (
+        control->estado ==
+        COMBATE_GRAFICO_ESPERANDO_DISPARO &&
+        coordenadasValidas(
+            control->filaObjetivo,
+            control->columnaObjetivo
+        )
+    )
+    {
+        dibujarTextoCentrado(
+            TextFormat(
+                "%c%d",
+                'A' + control->filaObjetivo,
+                control->columnaObjetivo + 1
+            ),
+            640,
+            325,
+            34,
+            UI_PRINCIPAL
+        );
+
+        return;
+    }
+
+    dibujarTextoCentrado(
+        "--",
+        640,
+        325,
+        30,
+        UI_SECUNDARIO
+    );
+}
+
+/* Dibujar las estadisticas del jugador visible */
+
+static void dibujarEstadisticasCombate(
+    const Jugador *jugador,
+    const Tablero *tableroEnemigo
+)
+{
+    int hundidos =
+        contarBarcosHundidos(tableroEnemigo);
+
+    float precision = 0.0f;
+
+    if (jugador->disparos > 0)
+    {
+        precision =
+            (float)jugador->aciertos /
+            (float)jugador->disparos *
+            100.0f;
+    }
+
+    dibujarEstadisticaCombate(
+        "DISPAROS",
+        TextFormat("%d", jugador->disparos),
+        400
+    );
+
+    dibujarEstadisticaCombate(
+        "ACIERTOS",
+        TextFormat("%d", jugador->aciertos),
+        426
+    );
+
+    dibujarEstadisticaCombate(
+        "FALLOS",
+        TextFormat("%d", jugador->fallos),
+        452
+    );
+
+    dibujarEstadisticaCombate(
+        "HUNDIDOS",
+        TextFormat("%d/%d", hundidos, NUM_BARCOS),
+        478
+    );
+
+    dibujarEstadisticaCombate(
+        "PRECISION",
+        TextFormat("%.1f%%", precision),
+        504
+    );
+}
+
+/* Dibujar los botones de combate */
+
+static AccionCombateGrafico dibujarBotonesCombate(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+)
+{
+    Rectangle botonContinuar =
+    {
+        548,
+        540,
+        184,
+        42
+    };
+
+    Rectangle botonAbandonar =
+    {
+        548,
+        592,
+        184,
+        42
+    };
+
+    int mostrarResultado =
+        control->estado ==
+        COMBATE_GRAFICO_MOSTRANDO_RESULTADO;
+
+    const char *textoContinuar;
+
+    if (mostrarResultado)
+    {
+        textoContinuar = "CONTINUAR";
+    }
+    else if (
+        control->estado ==
+        COMBATE_GRAFICO_TURNO_IA
+    )
+    {
+        textoContinuar = "ESPERANDO";
+    }
+    else
+    {
+        textoContinuar = "CLIC EN RADAR";
+    }
+
+    if (dibujarBoton(
+        botonContinuar,
+        textoContinuar,
+        mostrarResultado
+    ))
+    {
+        return ACCION_COMBATE_CONTINUAR;
+    }
+
+    if (dibujarBoton(
+        botonAbandonar,
+        "ABANDONAR",
+        !partida->finalizada
+    ))
+    {
+        return ACCION_COMBATE_ABANDONAR;
+    }
+
+    return ACCION_COMBATE_NINGUNA;
+}
+
+/* Dibujar el panel central */
+
+static AccionCombateGrafico dibujarPanelCombate(
+    const ControlCombateGrafico *control,
+    const Partida *partida,
+    const Jugador *jugador,
+    const Tablero *tableroEnemigo
+)
+{
+    Rectangle panel =
+    {
+        534,
+        215,
+        212,
+        432
+    };
+
+    dibujarPanel(panel);
+
+    dibujarTextoCentrado(
+        "CONTROL TACTICO",
+        640,
+        230,
+        16,
+        UI_SECUNDARIO
+    );
+
+    dibujarTextoCentrado(
+        TextFormat("JUGADOR %d", jugador->id),
+        640,
+        252,
+        24,
+        UI_PRINCIPAL
+    );
+
+    dibujarSeparador(
+        548,
+        282,
+        184
+    );
+
+    dibujarEstadoCombate(control);
+
+    dibujarInformacionObjetivo(control);
+
+    dibujarSeparador(
+        548,
+        382,
+        184
+    );
+
+    dibujarEstadisticasCombate(
+        jugador,
+        tableroEnemigo
+    );
+
+    return dibujarBotonesCombate(
+        control,
+        partida
+    );
+}
+
+/* Comprobar si pueden mostrarse los tableros */
+
+static int perspectivaCombateValida(
+    const ControlCombateGrafico *control
+)
+{
+    if (
+        control->jugadorVisible < 0 ||
+        control->jugadorVisible >= NUM_JUGADORES
+    )
+    {
+        return 0;
+    }
+
+    switch (control->estado)
+    {
+        case COMBATE_GRAFICO_ESPERANDO_DISPARO:
+        case COMBATE_GRAFICO_MOSTRANDO_RESULTADO:
+        case COMBATE_GRAFICO_TURNO_IA:
+
+            return 1;
+
+        default:
+
+            return 0;
+    }
+}
+
+/* Dibujar una pantalla sin informacion privada */
+
+static void dibujarCombateBloqueado(
+    EstadoCombateGrafico estado
+)
+{
+    const char *mensaje;
+
+    switch (estado)
+    {
+        case COMBATE_GRAFICO_PRIVACIDAD:
+
+            mensaje = "PERSPECTIVA PROTEGIDA";
+
+            break;
+
+        case COMBATE_GRAFICO_FINALIZADO:
+
+            mensaje = "COMBATE FINALIZADO";
+
+            break;
+
+        case COMBATE_GRAFICO_CANCELADO:
+
+            mensaje = "COMBATE CANCELADO";
+
+            break;
+
+        default:
+
+            mensaje = "COMBATE NO DISPONIBLE";
+
+            break;
+    }
+
+    dibujarTextoCentrado(
+        mensaje,
+        640,
+        320,
+        32,
+        UI_PRINCIPAL
+    );
+}
+
+/* Gestionar la pantalla de privacidad PvP */
+
+static AccionCombateGrafico dibujarPrivacidadCombate(
+    ControlCombateGrafico *control,
+    const Partida *partida
+)
+{
+    limpiarObjetivoCombateGrafico(control);
+
+    if (
+        partida->modo != MODO_PVP ||
+        partida->finalizada ||
+        partida->turnoActual < 0 ||
+        partida->turnoActual >= NUM_JUGADORES
+    )
+    {
+        ClearBackground(UI_FONDO);
+
+        dibujarEncabezado(
+            "OPERACIONES NAVALES"
+        );
+
+        dibujarCombateBloqueado(
+            COMBATE_GRAFICO_PRIVACIDAD
+        );
+
+        dibujarPiePantalla();
+
+        return ACCION_COMBATE_NINGUNA;
+    }
+
+    int jugador =
+        partida->jugadores[
+            partida->turnoActual
+        ].id;
+
+    AccionPrivacidad accion =
+        dibujarPrivacidadGrafica(
+            jugador,
+            "Es tu turno de combate."
+        );
+
+    switch (accion)
+    {
+        case PRIVACIDAD_CONFIRMAR:
+
+            return ACCION_COMBATE_CONFIRMAR_PRIVACIDAD;
+
+        case PRIVACIDAD_CANCELAR:
+
+            return ACCION_COMBATE_ABANDONAR;
+
+        case PRIVACIDAD_NINGUNA:
+        default:
+
+            return ACCION_COMBATE_NINGUNA;
+    }
+}
+
+/* Dibujar la pantalla completa de combate */
+
+AccionCombateGrafico dibujarCombateGrafico(
+    CombateGrafico *combate,
+    const Partida *partida
+)
+{
+    if (
+        combate == NULL ||
+        partida == NULL
+    )
+    {
+        return ACCION_COMBATE_NINGUNA;
+    }
+
+    ControlCombateGrafico *control =
+        &combate->control;
+
+    /* La privacidad tiene prioridad absoluta */
+
+    if (
+        control->estado ==
+        COMBATE_GRAFICO_PRIVACIDAD
+    )
+    {
+        return dibujarPrivacidadCombate(
+            control,
+            partida
+        );
+    }
+
+    ClearBackground(UI_FONDO);
+
+    dibujarEncabezado(
+        "OPERACIONES NAVALES"
+    );
+
+    /* Proteger la informacion privada */
+
+    if (!perspectivaCombateValida(control))
+    {
+        limpiarObjetivoCombateGrafico(control);
+
+        dibujarCombateBloqueado(
+            control->estado
+        );
+
+        dibujarPiePantalla();
+
+        return ACCION_COMBATE_NINGUNA;
+    }
+
+    int indicePropio =
+        control->jugadorVisible;
+
+    int indiceEnemigo =
+        1 - indicePropio;
+
+    const Jugador *jugador =
+        &partida->jugadores[indicePropio];
+
+    const Tablero *tableroPropio =
+        &jugador->tablero;
+
+    const Tablero *tableroEnemigo =
+        &partida->jugadores[indiceEnemigo].tablero;
+
+    /* Actualizar la seleccion del objetivo */
+
+    AccionObjetivoGrafico accionObjetivo =
+        detectarAccionObjetivoGrafico(
+            control,
+            partida,
+            &combate->tableroEnemigo
+        );
+
+    /* Dibujar la flota propia */
+
+    dibujarTableroGrafico(
+        &combate->tableroPropio,
+        "FLOTA PROPIA"
+    );
+
+    dibujarFlotaGrafica(
+        &combate->tableroPropio,
+        tableroPropio
+    );
+
+    dibujarDisparosGraficos(
+        &combate->tableroPropio,
+        tableroPropio
+    );
+
+    /* Dibujar el radar enemigo */
+
+    dibujarTableroGrafico(
+        &combate->tableroEnemigo,
+        "RADAR ENEMIGO"
+    );
+
+    dibujarDisparosGraficos(
+        &combate->tableroEnemigo,
+        tableroEnemigo
+    );
+
+    dibujarObjetivoGrafico(
+        control,
+        partida,
+        &combate->tableroEnemigo
+    );
+
+    /* Destacar el ultimo disparo */
+
+    dibujarUltimoDisparoGrafico(
+        control,
+        &combate->tableroPropio,
+        &combate->tableroEnemigo
+    );
+
+    /* Dibujar el panel de informacion */
+
+    AccionCombateGrafico accionPanel =
+        dibujarPanelCombate(
+            control,
+            partida,
+            jugador,
+            tableroEnemigo
+        );
+
+    dibujarPiePantalla();
+
+    /* Priorizar las acciones del panel */
+
+    if (accionPanel != ACCION_COMBATE_NINGUNA)
+    {
+        return accionPanel;
+    }
+
+    if (
+        accionObjetivo ==
+        ACCION_OBJETIVO_DISPARAR
+    )
+    {
+        return ACCION_COMBATE_DISPARAR;
+    }
+
+    return ACCION_COMBATE_NINGUNA;
+}

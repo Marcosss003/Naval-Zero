@@ -1,0 +1,37 @@
+#ifndef VICTORIA_GRAFICA_H
+#define VICTORIA_GRAFICA_H
+
+#include "control_combate_grafico.h"
+
+typedef enum
+{
+    VICTORIA_GRAFICA_NINGUNA,
+    VICTORIA_GRAFICA_VICTORIA,
+    VICTORIA_GRAFICA_DERROTA
+
+} ResultadoFinalGrafico;
+
+int existeGanadorGrafico(
+    const Partida *partida
+);
+
+int obtenerGanadorGrafico(
+    const Partida *partida
+);
+
+ResultadoFinalGrafico obtenerResultadoFinalGrafico(
+    const Partida *partida,
+    int jugador
+);
+
+int victoriaGraficaVisible(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+);
+
+int combateListoParaResultados(
+    const ControlCombateGrafico *control,
+    const Partida *partida
+);
+
+#endif

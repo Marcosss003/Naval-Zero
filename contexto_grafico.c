@@ -32,4 +32,18 @@ void inicializarContextoGrafico(
         PREPARACION_CANCELADA;
 
     contexto->preparacion.jugadorActual = 0;
+
+    /* Inicializar el almacenamiento del combate */
+
+    contexto->combate =
+        (CombateGrafico){0};
+
+    contexto->combate.control.estado =
+        COMBATE_GRAFICO_CANCELADO;
+
+    contexto->combate.control.jugadorVisible = -1;
+
+    limpiarObjetivoCombateGrafico(
+        &contexto->combate.control
+    );
 }

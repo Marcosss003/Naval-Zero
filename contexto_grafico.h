@@ -4,6 +4,7 @@
 #include "escenas.h"
 #include "partida.h"
 #include "preparacion_grafica.h"
+#include "combate_grafico.h"
 
 typedef struct
 {
@@ -15,6 +16,8 @@ typedef struct
     Partida partida;
 
     PreparacionGrafica preparacion;
+
+    CombateGrafico combate;
 
 } ContextoGrafico;
 

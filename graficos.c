@@ -11,28 +11,9 @@
 #include "dificultad_grafica.h"
 #include "preparacion_grafica.h"
 #include "privacidad_grafica.h"
-
-/* Obtener el nombre de la dificultad */
-
-static const char *nombreDificultadGrafica(
-    DificultadIA dificultad
-)
-{
-    switch (dificultad)
-    {
-        case IA_FACIL:
-            return "FACIL";
-
-        case IA_NORMAL:
-            return "NORMAL";
-
-        case IA_DIFICIL:
-            return "DIFICIL";
-
-        default:
-            return "DESCONOCIDA";
-    }
-}
+#include "combate_grafico.h"
+#include "acciones_combate.h"
+#include "victoria_grafica.h"
 
 /* Volver desde la fase de preparacion */
 
@@ -78,8 +59,10 @@ static void dibujarEscenaColocacion(
             int indice =
                 preparacion->jugadorActual;
 
-            if (indice < 0 ||
-                indice >= NUM_JUGADORES)
+            if (
+                indice < 0 ||
+                indice >= NUM_JUGADORES
+            )
             {
                 ClearBackground(UI_FONDO);
 
@@ -141,16 +124,20 @@ static void dibujarEscenaColocacion(
 
     /* Gestionar el resultado de la preparacion */
 
-    if (preparacion->estado ==
-        PREPARACION_COMPLETADA)
+    if (
+        preparacion->estado ==
+        PREPARACION_COMPLETADA
+    )
     {
         cambiarEscena(
             &contexto->escenas,
             ESCENA_COMBATE
         );
     }
-    else if (preparacion->estado ==
-             PREPARACION_CANCELADA)
+    else if (
+        preparacion->estado ==
+        PREPARACION_CANCELADA
+    )
     {
         cancelarPreparacionGrafica(
             contexto
@@ -158,7 +145,240 @@ static void dibujarEscenaColocacion(
     }
 }
 
-/* Pantallas provisionales */
+/* Gestionar la escena de combate */
+
+static void dibujarEscenaCombate(
+    ContextoGrafico *contexto
+)
+{
+    CombateGrafico *combate =
+        &contexto->combate;
+
+    Partida *partida =
+        &contexto->partida;
+
+    /* Dibujar y detectar una accion */
+
+    AccionCombateGrafico accion =
+        dibujarCombateGrafico(
+            combate,
+            partida
+        );
+
+    /* Procesar la accion detectada */
+
+    procesarAccionCombate(
+        combate,
+        partida,
+        accion
+    );
+
+    /* Gestionar la cancelacion */
+
+    if (
+        combate->control.estado ==
+        COMBATE_GRAFICO_CANCELADO
+    )
+    {
+        contexto->preparacion.estado =
+            PREPARACION_CANCELADA;
+
+        cambiarEscena(
+            &contexto->escenas,
+            ESCENA_MENU_PRINCIPAL
+        );
+
+        return;
+    }
+
+    /* Gestionar la finalizacion */
+
+    if (combateListoParaResultados(
+        &combate->control,
+        partida
+    ))
+    {
+        cambiarEscena(
+            &contexto->escenas,
+            ESCENA_RESULTADOS
+        );
+    }
+}
+
+/* Dibujar los resultados provisionales */
+
+static void dibujarEscenaResultados(
+    ContextoGrafico *contexto
+)
+{
+    const Partida *partida =
+        &contexto->partida;
+
+    int ganador =
+        obtenerGanadorGrafico(partida);
+
+    Rectangle panel =
+    {
+        240,
+        175,
+        800,
+        350
+    };
+
+    Rectangle botonVolver =
+    {
+        440,
+        550,
+        400,
+        60
+    };
+
+    ClearBackground(UI_FONDO);
+
+    dibujarEncabezado(
+        "RESULTADOS DE COMBATE"
+    );
+
+    dibujarPanel(panel);
+
+    if (ganador != SIN_GANADOR)
+    {
+        const Jugador *jugador =
+            &partida->jugadores[ganador];
+
+        float precision = 0.0f;
+
+        if (jugador->disparos > 0)
+        {
+            precision =
+                (float)jugador->aciertos /
+                (float)jugador->disparos *
+                100.0f;
+        }
+
+        const char *titulo =
+            "VICTORIA";
+
+        Color color =
+            UI_PRINCIPAL;
+
+        if (
+            partida->modo == MODO_PVE &&
+            jugador->tipo == JUGADOR_IA
+        )
+        {
+            titulo = "DERROTA";
+
+            color = UI_PELIGRO;
+        }
+
+        dibujarTextoCentrado(
+            titulo,
+            ANCHO_VENTANA / 2,
+            200,
+            48,
+            color
+        );
+
+        dibujarTextoCentrado(
+            TextFormat(
+                "GANADOR: JUGADOR %d",
+                jugador->id
+            ),
+            ANCHO_VENTANA / 2,
+            270,
+            26,
+            UI_TEXTO
+        );
+
+        dibujarSeparador(
+            300,
+            315,
+            680
+        );
+
+        dibujarTextoCentrado(
+            TextFormat(
+                "DISPAROS: %d",
+                jugador->disparos
+            ),
+            ANCHO_VENTANA / 2,
+            340,
+            22,
+            UI_TEXTO
+        );
+
+        dibujarTextoCentrado(
+            TextFormat(
+                "ACIERTOS: %d",
+                jugador->aciertos
+            ),
+            ANCHO_VENTANA / 2,
+            375,
+            22,
+            UI_TEXTO
+        );
+
+        dibujarTextoCentrado(
+            TextFormat(
+                "FALLOS: %d",
+                jugador->fallos
+            ),
+            ANCHO_VENTANA / 2,
+            410,
+            22,
+            UI_TEXTO
+        );
+
+        dibujarTextoCentrado(
+            TextFormat(
+                "PRECISION: %.1f%%",
+                precision
+            ),
+            ANCHO_VENTANA / 2,
+            445,
+            24,
+            UI_PRINCIPAL
+        );
+
+        dibujarTextoCentrado(
+            "Informe de combate provisional",
+            ANCHO_VENTANA / 2,
+            490,
+            16,
+            UI_SECUNDARIO
+        );
+    }
+    else
+    {
+        dibujarTextoCentrado(
+            "RESULTADO NO DISPONIBLE",
+            ANCHO_VENTANA / 2,
+            320,
+            28,
+            UI_PELIGRO
+        );
+    }
+
+    if (dibujarBoton(
+        botonVolver,
+        "VOLVER AL MENU",
+        1
+    ))
+    {
+        contexto->preparacion.estado =
+            PREPARACION_CANCELADA;
+
+        cambiarEscena(
+            &contexto->escenas,
+            ESCENA_MENU_PRINCIPAL
+        );
+    }
+
+    dibujarPiePantalla();
+}
+
+/* Dibujar las pantallas pendientes */
 
 static void dibujarEscenaProvisional(
     ContextoGrafico *contexto
@@ -168,9 +388,6 @@ static void dibujarEscenaProvisional(
         obtenerEscenaActual(
             &contexto->escenas
         );
-
-    const char *nombreEscena =
-        obtenerNombreEscena(escena);
 
     Rectangle botonVolver =
     {
@@ -182,113 +399,32 @@ static void dibujarEscenaProvisional(
 
     ClearBackground(UI_FONDO);
 
-    dibujarEncabezado(nombreEscena);
+    dibujarEncabezado(
+        obtenerNombreEscena(escena)
+    );
 
-    if (escena == ESCENA_COMBATE &&
-        contexto->preparacion.estado ==
-        PREPARACION_COMPLETADA)
-    {
-        dibujarTextoCentrado(
-            "PARTIDA PREPARADA",
-            ANCHO_VENTANA / 2,
-            195,
-            36,
-            UI_PRINCIPAL
-        );
+    dibujarTextoCentrado(
+        "PANTALLA EN DESARROLLO",
+        ANCHO_VENTANA / 2,
+        260,
+        32,
+        UI_PRINCIPAL
+    );
 
-        dibujarTextoCentrado(
-            contexto->partida.modo == MODO_PVP
-                ? "MODO: PvP"
-                : "MODO: PvE",
-            ANCHO_VENTANA / 2,
-            250,
-            24,
-            UI_TEXTO
-        );
-
-        if (contexto->partida.modo ==
-            MODO_PVE)
-        {
-            dibujarTextoCentrado(
-                TextFormat(
-                    "DIFICULTAD: %s",
-                    nombreDificultadGrafica(
-                        contexto->partida.ia.dificultad
-                    )
-                ),
-                ANCHO_VENTANA / 2,
-                290,
-                22,
-                UI_PRINCIPAL
-            );
-        }
-
-        dibujarTextoCentrado(
-            "FLOTA JUGADOR 1: 6/6",
-            ANCHO_VENTANA / 2,
-            340,
-            22,
-            UI_TEXTO
-        );
-
-        dibujarTextoCentrado(
-            contexto->partida.modo == MODO_PVP
-                ? "FLOTA JUGADOR 2: 6/6"
-                : "FLOTA ENEMIGA: 6/6 - OCULTA",
-            ANCHO_VENTANA / 2,
-            375,
-            22,
-            UI_TEXTO
-        );
-
-        dibujarTextoCentrado(
-            TextFormat(
-                "TURNO INICIAL: JUGADOR %d",
-                contexto->partida.jugadores[
-                    contexto->partida.turnoActual
-                ].id
-            ),
-            ANCHO_VENTANA / 2,
-            420,
-            20,
-            UI_PRINCIPAL
-        );
-
-        dibujarTextoCentrado(
-            "Sistema de combate grafico en desarrollo",
-            ANCHO_VENTANA / 2,
-            470,
-            18,
-            UI_SECUNDARIO
-        );
-    }
-    else
-    {
-        dibujarTextoCentrado(
-            "PANTALLA EN DESARROLLO",
-            ANCHO_VENTANA / 2,
-            260,
-            32,
-            UI_PRINCIPAL
-        );
-
-        dibujarTextoCentrado(
-            "Disponible proximamente",
-            ANCHO_VENTANA / 2,
-            320,
-            20,
-            UI_SECUNDARIO
-        );
-    }
+    dibujarTextoCentrado(
+        "Disponible proximamente",
+        ANCHO_VENTANA / 2,
+        320,
+        20,
+        UI_SECUNDARIO
+    );
 
     if (dibujarBoton(
-            botonVolver,
-            "VOLVER AL MENU",
-            1))
+        botonVolver,
+        "VOLVER AL MENU",
+        1
+    ))
     {
-        contexto->preparacion.estado =
-            PREPARACION_CANCELADA;
-
         cambiarEscena(
             &contexto->escenas,
             ESCENA_MENU_PRINCIPAL
@@ -305,7 +441,8 @@ static void dibujarEscena(
 )
 {
     switch (obtenerEscenaActual(
-                &contexto->escenas))
+        &contexto->escenas
+    ))
     {
         case ESCENA_MENU_PRINCIPAL:
 
@@ -340,7 +477,21 @@ static void dibujarEscena(
             break;
 
         case ESCENA_COMBATE:
+
+            dibujarEscenaCombate(
+                contexto
+            );
+
+            break;
+
         case ESCENA_RESULTADOS:
+
+            dibujarEscenaResultados(
+                contexto
+            );
+
+            break;
+
         case ESCENA_PUNTUACIONES:
 
             dibujarEscenaProvisional(
@@ -372,19 +523,54 @@ static void gestionarCambioEscena(
         return;
     }
 
-    if (escenaActual == ESCENA_COLOCACION)
+    switch (escenaActual)
     {
-        DificultadIA dificultad =
-            contexto->modo == MODO_PVP
-                ? IA_NORMAL
-                : contexto->dificultad;
+        case ESCENA_COLOCACION:
+        {
+            DificultadIA dificultad =
+                contexto->modo == MODO_PVP
+                    ? IA_NORMAL
+                    : contexto->dificultad;
 
-        iniciarPreparacionGrafica(
-            &contexto->preparacion,
-            &contexto->partida,
-            contexto->modo,
-            dificultad
-        );
+            iniciarPreparacionGrafica(
+                &contexto->preparacion,
+                &contexto->partida,
+                contexto->modo,
+                dificultad
+            );
+
+            break;
+        }
+
+        case ESCENA_COMBATE:
+
+            if (
+                contexto->preparacion.estado ==
+                PREPARACION_COMPLETADA
+            )
+            {
+                inicializarCombateGrafico(
+                    &contexto->combate,
+                    &contexto->partida
+                );
+            }
+            else
+            {
+                cancelarCombateGrafico(
+                    &contexto->combate.control
+                );
+
+                cambiarEscena(
+                    &contexto->escenas,
+                    ESCENA_MENU_PRINCIPAL
+                );
+            }
+
+            break;
+
+        default:
+
+            break;
     }
 }
 
@@ -408,10 +594,12 @@ void iniciarInterfazGrafica(void)
 
     SetTargetFPS(FPS_OBJETIVO);
 
-    while (!WindowShouldClose() &&
-           obtenerEscenaActual(
-               &contexto.escenas
-           ) != ESCENA_SALIR)
+    while (
+        !WindowShouldClose() &&
+        obtenerEscenaActual(
+            &contexto.escenas
+        ) != ESCENA_SALIR
+    )
     {
         TipoEscena escenaAnterior =
             obtenerEscenaActual(

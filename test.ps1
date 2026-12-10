@@ -7,8 +7,8 @@ Clear-Host
 $script:ModulosSuperados = 0
 $script:PruebasSuperadas = 0
 
-$TotalModulos = 12
-$TotalPruebas = 195
+$TotalModulos = 18
+$TotalPruebas = 304
 
 $BibliotecasGraficas = @(
     "-lraylib",
@@ -34,6 +34,11 @@ $ModulosColocacionGrafica = @(
     "barco_grafico.c",
     "tablero_grafico.c",
     "ui.c"
+)
+
+$ModulosAccionesCombate = @(
+    "acciones_combate.c",
+    "control_combate_grafico.c"
 )
 
 function EjecutarPruebas
@@ -230,6 +235,96 @@ EjecutarPruebas `
     -Cantidad 25 `
     -Bibliotecas $BibliotecasGraficas
 
+# 13. Disparos graficos
+
+EjecutarPruebas `
+    -Modulo "Disparos graficos" `
+    -Archivos @(
+        "tests/test_disparo_grafico.c",
+        "disparo_grafico.c",
+        "tablero_grafico.c",
+        "ui.c",
+        "combate.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_disparo_grafico.exe" `
+    -Cantidad 20 `
+    -Bibliotecas $BibliotecasGraficas
+
+# 14. Acciones de combate
+
+EjecutarPruebas `
+    -Modulo "Acciones de combate" `
+    -Archivos (
+        @("tests/test_acciones_combate.c") +
+        $ModulosAccionesCombate +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_acciones_combate.exe" `
+    -Cantidad 14
+
+# 15. Privacidad de combate
+
+EjecutarPruebas `
+    -Modulo "Privacidad de combate" `
+    -Archivos (
+        @("tests/test_privacidad_combate.c") +
+        $ModulosAccionesCombate +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_privacidad_combate.exe" `
+    -Cantidad 15
+
+# 16. Victoria grafica
+
+EjecutarPruebas `
+    -Modulo "Victoria grafica" `
+    -Archivos (
+        @(
+            "tests/test_victoria_grafica.c",
+            "victoria_grafica.c"
+        ) +
+        $ModulosAccionesCombate +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_victoria_grafica.exe" `
+    -Cantidad 20
+
+# 17. Seleccion de objetivos
+
+EjecutarPruebas `
+    -Modulo "Seleccion de objetivos" `
+    -Archivos (
+        @(
+            "tests/test_objetivo_grafico.c",
+            "objetivo_grafico.c",
+            "control_combate_grafico.c",
+            "tablero_grafico.c",
+            "ui.c"
+        ) +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_objetivo_grafico.exe" `
+    -Cantidad 20 `
+    -Bibliotecas $BibliotecasGraficas
+
+# 18. Resultados graficos
+
+EjecutarPruebas `
+    -Modulo "Resultados graficos" `
+    -Archivos @(
+        "tests/test_resultado_grafico.c",
+        "resultado_grafico.c",
+        "tablero_grafico.c",
+        "ui.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_resultado_grafico.exe" `
+    -Cantidad 20 `
+    -Bibliotecas $BibliotecasGraficas
+
 # Resumen final
 
 Write-Host ""
@@ -250,9 +345,17 @@ if (
     throw "El resultado no coincide con las pruebas previstas."
 }
 
+Write-Host ""
+Write-Host "SIMULACIONES Y VALIDACIONES" -ForegroundColor Cyan
+
 Write-Host "Combates de IA simulados: 300"
 Write-Host "Flotas validadas por el controlador: 1000"
 Write-Host "Regeneraciones mediante acciones: 1000"
+Write-Host "Flotas simuladas para disparos graficos: 1000"
+Write-Host "Disparos graficos simulados: 144000"
+Write-Host "Turnos consecutivos de privacidad PvP: 100"
+Write-Host "Victorias adicionales simuladas: 100"
+Write-Host "Casillas verificadas como objetivos: 144"
 
 Write-Host ""
 Write-Host "[OK] TODAS LAS PRUEBAS SUPERADAS." -ForegroundColor Green
