@@ -4,18 +4,37 @@ Set-Location $PSScriptRoot
 
 Clear-Host
 
-Write-Host "=========================================="
-Write-Host "          NAVAL ZERO - TESTING"
-Write-Host "           MAGASA INTERACTIVE"
-Write-Host "=========================================="
-Write-Host ""
+$script:ModulosSuperados = 0
+$script:PruebasSuperadas = 0
 
-Write-Host "Version: 0.4.0"
-Write-Host "Graphics Update"
-Write-Host ""
+$TotalModulos = 12
+$TotalPruebas = 195
 
-$script:totalPruebas = 0
-$script:totalModulos = 0
+$BibliotecasGraficas = @(
+    "-lraylib",
+    "-lopengl32",
+    "-lgdi32",
+    "-lwinmm",
+    "-lm"
+)
+
+$MotorPartida = @(
+    "partida.c",
+    "ia.c",
+    "combate.c",
+    "colocacion.c",
+    "tablero.c",
+    "barco.c"
+)
+
+$ModulosColocacionGrafica = @(
+    "acciones_colocacion.c",
+    "colocacion_grafica.c",
+    "control_colocacion.c",
+    "barco_grafico.c",
+    "tablero_grafico.c",
+    "ui.c"
+)
 
 function EjecutarPruebas
 {
@@ -23,49 +42,47 @@ function EjecutarPruebas
         [string]$Modulo,
         [string[]]$Archivos,
         [string]$Ejecutable,
-        [int]$Cantidad
+        [int]$Cantidad,
+        [string[]]$Bibliotecas = @()
     )
 
     Write-Host ""
-    Write-Host "=========================================="
-    Write-Host " MODULO: $Modulo" -ForegroundColor Cyan
-    Write-Host "=========================================="
-    Write-Host ""
+    Write-Host "====================================" -ForegroundColor Cyan
+    Write-Host "MODULO: $Modulo" -ForegroundColor Cyan
+    Write-Host "====================================" -ForegroundColor Cyan
 
-    Write-Host "Compilando pruebas..."
+    Write-Host "Compilando..."
 
-    gcc -Wall -Wextra -Wpedantic -std=c17 `
-        @Archivos `
-        -o $Ejecutable
+    & gcc -Wall -Wextra -Wpedantic -std=c17 `
+        @Archivos -o $Ejecutable @Bibliotecas
 
     if ($LASTEXITCODE -ne 0)
     {
-        Write-Host "[ERROR] Fallo de compilacion en $Modulo." `
-            -ForegroundColor Red
-
-        exit 1
+        throw "Error de compilacion en $Modulo"
     }
 
     Write-Host "Ejecutando pruebas..."
-    Write-Host ""
 
     & ".\$Ejecutable"
 
     if ($LASTEXITCODE -ne 0)
     {
-        Write-Host "[ERROR] Pruebas fallidas en $Modulo." `
-            -ForegroundColor Red
-
-        exit 1
+        throw "Error durante las pruebas de $Modulo"
     }
 
-    $script:totalPruebas += $Cantidad
-    $script:totalModulos++
+    $script:ModulosSuperados++
+    $script:PruebasSuperadas += $Cantidad
 
-    Write-Host ""
-    Write-Host "[OK] ${Modulo}: $Cantidad pruebas superadas." `
-        -ForegroundColor Green
+    Write-Host "[OK] Modulo superado: $Modulo" -ForegroundColor Green
 }
+
+Write-Host "====================================" -ForegroundColor Cyan
+Write-Host "          NAVAL ZERO" -ForegroundColor Cyan
+Write-Host "       AUTOMATED TEST SUITE" -ForegroundColor Cyan
+Write-Host "====================================" -ForegroundColor Cyan
+Write-Host "Version: 0.4.0 - Graphics Update"
+
+# 1. Barco
 
 EjecutarPruebas `
     -Modulo "Barco" `
@@ -76,6 +93,8 @@ EjecutarPruebas `
     -Ejecutable "test_barco.exe" `
     -Cantidad 5
 
+# 2. Tablero
+
 EjecutarPruebas `
     -Modulo "Tablero" `
     -Archivos @(
@@ -85,6 +104,8 @@ EjecutarPruebas `
     ) `
     -Ejecutable "test_tablero.exe" `
     -Cantidad 9
+
+# 3. Colocacion
 
 EjecutarPruebas `
     -Modulo "Colocacion" `
@@ -97,6 +118,8 @@ EjecutarPruebas `
     -Ejecutable "test_colocacion.exe" `
     -Cantidad 16
 
+# 4. Combate
+
 EjecutarPruebas `
     -Modulo "Combate" `
     -Archivos @(
@@ -108,22 +131,18 @@ EjecutarPruebas `
     -Ejecutable "test_combate.exe" `
     -Cantidad 20
 
+# 5. Partida
+
 EjecutarPruebas `
     -Modulo "Partida" `
-    -Archivos @(
-        "tests/test_partida.c",
-        "partida.c",
-        "ia.c",
-        "combate.c",
-        "colocacion.c",
-        "tablero.c",
-        "barco.c"
-    ) `
+    -Archivos (@("tests/test_partida.c") + $MotorPartida) `
     -Ejecutable "test_partida.exe" `
     -Cantidad 11
 
+# 6. Inteligencia artificial
+
 EjecutarPruebas `
-    -Modulo "Inteligencia Artificial" `
+    -Modulo "Inteligencia artificial" `
     -Archivos @(
         "tests/test_ia.c",
         "ia.c",
@@ -134,22 +153,18 @@ EjecutarPruebas `
     -Ejecutable "test_ia.exe" `
     -Cantidad 25
 
+# 7. Integracion IA
+
 EjecutarPruebas `
     -Modulo "Integracion IA" `
-    -Archivos @(
-        "tests/test_integracion_ia.c",
-        "partida.c",
-        "ia.c",
-        "combate.c",
-        "colocacion.c",
-        "tablero.c",
-        "barco.c"
-    ) `
+    -Archivos (@("tests/test_integracion_ia.c") + $MotorPartida) `
     -Ejecutable "test_integracion_ia.exe" `
     -Cantidad 14
 
+# 8. Gestor de escenas
+
 EjecutarPruebas `
-    -Modulo "Escenas" `
+    -Modulo "Gestor de escenas" `
     -Archivos @(
         "tests/test_escenas.c",
         "escenas.c"
@@ -157,22 +172,91 @@ EjecutarPruebas `
     -Ejecutable "test_escenas.exe" `
     -Cantidad 15
 
+# 9. Coordenadas graficas
+
+EjecutarPruebas `
+    -Modulo "Coordenadas graficas" `
+    -Archivos @(
+        "tests/test_coordenadas_graficas.c",
+        "tablero_grafico.c",
+        "ui.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_coordenadas_graficas.exe" `
+    -Cantidad 20 `
+    -Bibliotecas $BibliotecasGraficas
+
+# 10. Controlador de colocacion
+
+EjecutarPruebas `
+    -Modulo "Controlador de colocacion" `
+    -Archivos @(
+        "tests/test_control_colocacion.c",
+        "control_colocacion.c",
+        "tablero.c",
+        "barco.c"
+    ) `
+    -Ejecutable "test_control_colocacion.exe" `
+    -Cantidad 20
+
+# 11. Acciones de colocacion
+
+EjecutarPruebas `
+    -Modulo "Acciones de colocacion" `
+    -Archivos (
+        @("tests/test_acciones_colocacion.c") +
+        $ModulosColocacionGrafica +
+        @("tablero.c", "barco.c")
+    ) `
+    -Ejecutable "test_acciones_colocacion.exe" `
+    -Cantidad 15 `
+    -Bibliotecas $BibliotecasGraficas
+
+# 12. Preparacion grafica
+
+EjecutarPruebas `
+    -Modulo "Preparacion grafica" `
+    -Archivos (
+        @(
+            "tests/test_preparacion_grafica.c",
+            "preparacion_grafica.c",
+            "privacidad_grafica.c"
+        ) +
+        $ModulosColocacionGrafica +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_preparacion_grafica.exe" `
+    -Cantidad 25 `
+    -Bibliotecas $BibliotecasGraficas
+
+# Resumen final
+
 Write-Host ""
-Write-Host "=========================================="
-Write-Host "          RESULTADOS FINALES"
-Write-Host "=========================================="
-Write-Host ""
+Write-Host "====================================" -ForegroundColor Cyan
+Write-Host "          RESUMEN FINAL" -ForegroundColor Cyan
+Write-Host "====================================" -ForegroundColor Cyan
 
 Write-Host "Version: 0.4.0"
-Write-Host "Modulos de pruebas: $script:totalModulos/8"
-Write-Host "Pruebas superadas: $script:totalPruebas/115"
+
+Write-Host "Modulos superados: $ModulosSuperados/$TotalModulos"
+Write-Host "Pruebas superadas: $PruebasSuperadas/$TotalPruebas"
+
+if (
+    $ModulosSuperados -ne $TotalModulos -or
+    $PruebasSuperadas -ne $TotalPruebas
+)
+{
+    throw "El resultado no coincide con las pruebas previstas."
+}
+
 Write-Host "Combates de IA simulados: 300"
+Write-Host "Flotas validadas por el controlador: 1000"
+Write-Host "Regeneraciones mediante acciones: 1000"
 
 Write-Host ""
-Write-Host "[OK] TODAS LAS PRUEBAS SUPERADAS." `
-    -ForegroundColor Green
+Write-Host "[OK] TODAS LAS PRUEBAS SUPERADAS." -ForegroundColor Green
 
-Write-Host ""
-Write-Host "=========================================="
-
-exit 0
+Write-Host "====================================" -ForegroundColor Cyan
+Write-Host "         MAGASA INTERACTIVE" -ForegroundColor Cyan
+Write-Host "====================================" -ForegroundColor Cyan

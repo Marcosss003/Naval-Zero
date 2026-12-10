@@ -3,6 +3,7 @@
 
 #include "escenas.h"
 #include "partida.h"
+#include "preparacion_grafica.h"
 
 typedef struct
 {
@@ -12,6 +13,8 @@ typedef struct
     DificultadIA dificultad;
 
     Partida partida;
+
+    PreparacionGrafica preparacion;
 
 } ContextoGrafico;
 
