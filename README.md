@@ -5,11 +5,13 @@
 
 **Developed by Magasa Interactive**
 
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.0--dev-blue)
 ![Language](https://img.shields.io/badge/language-C17-00599C)
+![Graphics](https://img.shields.io/badge/graphics-raylib-green)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-100%2F100-brightgreen)
 ![AI](https://img.shields.io/badge/AI-3%20Difficulty%20Levels-orange)
+![Simulations](https://img.shields.io/badge/PvE%20Simulations-3000%2F3000-brightgreen)
+![Architecture](https://img.shields.io/badge/architecture-Modular-purple)
 ![Status](https://img.shields.io/badge/status-In%20Development-yellow)
 ![License](https://img.shields.io/badge/license-Proprietary-red)
 
@@ -21,19 +23,23 @@
 
 Developed entirely in C, the project focuses on modular architecture, strategic gameplay, artificial intelligence, software quality and continuous improvement.
 
-NAVAL ZERO is currently evolving from a console-based prototype into a complete 2D commercial video game developed by **Magasa Interactive**.
+NAVAL ZERO is evolving from a console-based prototype into a complete 2D commercial video game developed by **Magasa Interactive**.
+
+The project combines a reusable gameplay engine with a graphical interface powered by raylib.
 
 ---
 
-## Current Version
+## Current Development Version
 
-### v0.3.0 — Artificial Intelligence Update
+### v0.4.0 — Graphics Update
 
-This version introduces a complete artificial intelligence system with three difficulty levels, allowing players to compete against the computer.
+**Status: In Development**
 
-The AI engine uses different targeting strategies depending on the selected difficulty.
+The Graphics Update introduces a dedicated 2D graphical interface while preserving the original gameplay engine and artificial intelligence system.
 
-### Main Features
+The graphical interface is designed around a tactical naval radar aesthetic.
+
+### Implemented Features
 
 - Player vs Player (PvP).
 - Player vs Environment (PvE).
@@ -48,9 +54,49 @@ The AI engine uses different targeting strategies depending on the selected diff
 - Ship destruction detection.
 - Sunk ship visualization.
 - Victory and defeat conditions.
-- End-game combat statistics.
-- Automated testing.
+- Combat statistics.
+- Graphical main menu.
+- Graphical game mode selection.
+- Graphical difficulty selection.
+- Interactive naval battlefields.
+- Mouse-based ship placement.
+- Mouse-based targeting.
+- Local multiplayer privacy system.
+- Graphical artificial intelligence integration.
+- Non-blocking AI turn timing.
+- Graphical combat result panels.
+- Modular project architecture.
+- Automated build system.
+- Automated regression testing.
 - AI performance benchmarking.
+- Integrated VS Code development environment.
+
+### Visual Effects Under Development
+
+The following visual modules have been implemented independently and are awaiting full gameplay integration:
+
+- Projectile animations.
+- Water splash effects.
+- Impact effects.
+- Ship sinking effects.
+- Particle system.
+- Animated radar.
+- Turn transitions.
+- Central visual effects management.
+
+The visual effects system is designed to remain independent from the core gameplay logic.
+
+### Remaining Development Tasks
+
+- Central animation controller.
+- Full visual effects integration.
+- Visual validation and testing.
+- Dedicated victory and defeat screen.
+- Improved statistics presentation.
+- Performance optimization.
+- Final documentation.
+- Windows distribution package.
+- v0.4.0 release.
 
 ---
 
@@ -68,11 +114,13 @@ The AI maintains an independent memory of previous shots, allowing it to disting
 
 The AI does not access hidden enemy ship positions when selecting its targets.
 
+The graphical implementation uses non-blocking turn timing, allowing the interface to remain responsive during computer-controlled turns.
+
 ---
 
 ## AI Performance Benchmark
 
-The artificial intelligence engine has been evaluated using a benchmark designed to execute 1,000 fleet configurations across all three difficulty levels.
+The artificial intelligence engine was evaluated using 1,000 fleet configurations across all three difficulty levels.
 
 Each difficulty faces the same fleet configurations to ensure a consistent comparison.
 
@@ -119,6 +167,8 @@ Players can deploy their fleets manually or generate random formations.
 
 ## Battlefield Symbols
 
+The original console interface uses the following battlefield symbols.
+
 | Symbol | Description |
 |---|---|
 | `~` | Water or unknown enemy position |
@@ -131,45 +181,134 @@ Players can deploy their fleets manually or generate random formations.
 
 Enemy ships remain hidden until their positions are discovered through combat.
 
+The graphical interface represents battlefield information through dedicated visual components.
+
 ---
 
 ## Technologies
 
-### Current Technologies
+### Programming and Graphics
 
 - C17
+- raylib
 - GCC
 - GDB
+
+### Development Environment
+
 - Visual Studio Code
+- MSYS2 UCRT64
 - PowerShell
+- GNU Make (optional)
 - Git
 - GitHub
 
-### Planned Technologies
+### Planned Technologies and Features
 
-- raylib
-- 2D graphics rendering
-- Audio management
-- Cross-platform development
+- Audio management.
+- Localization system.
+- Persistent statistics.
+- Cross-platform development.
+- Android compatibility.
 
 ---
 
 ## Software Architecture
 
-NAVAL ZERO follows a modular software architecture designed to improve maintainability, scalability and testability.
+NAVAL ZERO follows a modular software architecture designed to improve maintainability, scalability, performance and testability.
 
-| Module | Responsibility |
+The project separates gameplay logic, artificial intelligence, graphical rendering, user interfaces and visual effects.
+
+### Architectural Layers
+
+| Layer | Responsibility |
 |---|---|
-| Main | Application execution and control flow |
-| Menu | Main menu and user interaction |
-| Ship | Ship properties and damage management |
-| Board | Battlefield and fleet management |
-| Deployment | Manual and random ship placement |
-| Combat | Shot processing and victory detection |
-| Match | Game modes, turns and match management |
-| AI | Target selection, difficulty and combat memory |
+| Core | Ships, battlefields, deployment, combat and match management. |
+| AI | Target selection, difficulty, combat memory and graphical AI timing. |
+| Console | Original console interface and application entry point. |
+| Graphics | Rendering, scenes, graphical context and gameplay interaction. |
+| UI | Menus, buttons, selection screens and information panels. |
+| Effects | Animations, particles, radar and visual transitions. |
 
-The separation between gameplay logic and user interaction provides a foundation for the future graphical version.
+The graphical interface reuses the original gameplay engine instead of duplicating its combat rules.
+
+Visual effects are designed to represent gameplay events without modifying the underlying combat logic.
+
+---
+
+## Project Structure
+
+The project uses a structured source and header directory architecture.
+
+```text
+Naval-Zero/
+|
+|-- .vscode/
+|   |-- c_cpp_properties.json
+|   |-- extensions.json
+|   |-- launch.json
+|   |-- settings.json
+|   `-- tasks.json
+|
+|-- src/
+|   |-- core/
+|   |-- ai/
+|   |-- console/
+|   |-- graphics/
+|   |-- ui/
+|   `-- effects/
+|
+|-- include/
+|   |-- core/
+|   |-- ai/
+|   |-- console/
+|   |-- graphics/
+|   |-- ui/
+|   `-- effects/
+|
+|-- assets/
+|   |-- audio/
+|   |-- textures/
+|   |-- fonts/
+|   `-- icons/
+|
+|-- tests/
+|-- benchmarks/
+|-- docs/
+|
+|-- scripts/
+|   |-- build.ps1
+|   `-- test.ps1
+|
+|-- build/
+|-- release/
+|
+|-- build.ps1
+|-- test.ps1
+|-- Makefile
+|-- README.md
+|-- CHANGELOG.md
+`-- .gitignore
+```
+
+### Directory Responsibilities
+
+| Directory | Description |
+|---|---|
+| `src/` | C source files organized by architectural layer. |
+| `include/` | Public and internal module headers. |
+| `assets/` | Current and future game resources. |
+| `tests/` | Automated tests and functional simulations. |
+| `benchmarks/` | Performance measurement tools. |
+| `docs/` | Project documentation and diagrams. |
+| `scripts/` | Build and testing automation. |
+| `.vscode/` | Development environment configuration. |
+| `build/` | Generated application binaries and build artifacts. |
+| `release/` | Local distribution packages. |
+
+The `build/` and `release/` directories are generated or created locally and are excluded from version control.
+
+The root-level PowerShell scripts are compatibility launchers for the main scripts located in `scripts/`.
 
 ---
 
@@ -177,28 +316,139 @@ The separation between gameplay logic and user interaction provides a foundation
 
 ### Requirements
 
-- Windows
-- GCC compiler with C17 support
-- PowerShell
+- Windows.
+- PowerShell.
+- GCC compiler with C17 support.
+- MSYS2 UCRT64 development environment.
+- raylib installed in the UCRT64 environment.
+- GDB for debugging.
+- Git.
+
+Visual Studio Code is recommended.
+
+GNU Make is optional.
 
 ### Clone the Repository
 
 ```bash
 git clone https://github.com/Marcosss003/Naval-Zero.git
 cd Naval-Zero
-git checkout develop/v0.3.0
+git checkout develop/v0.4.0
 ```
 
-### Build
+### Configure the Compiler Environment
+
+If GCC is not already available in PowerShell:
+
+```powershell
+$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
+```
+
+Verify the compiler:
+
+```powershell
+gcc --version
+```
+
+Verify the debugger:
+
+```powershell
+gdb --version
+```
+
+### Build the Graphical Version
+
+```powershell
+.\scripts\build.ps1
+```
+
+### Run the Graphical Version
+
+```powershell
+.\build\NavalZero.exe
+```
+
+### Build the Console Version
+
+```powershell
+.\scripts\build.ps1 -Modo console
+```
+
+### Run the Console Version
+
+```powershell
+.\build\NavalZero-Console.exe
+```
+
+### Build the Debug Version
+
+```powershell
+.\scripts\build.ps1 -Modo debug
+```
+
+### Compatibility Commands
+
+The original build and testing commands remain available.
 
 ```powershell
 .\build.ps1
+.\test.ps1
 ```
 
-### Run
+### Optional Make Commands
+
+| Command | Description |
+|---|---|
+| `make` | Build the graphical version. |
+| `make run` | Build and run the graphical version. |
+| `make console` | Build the console version. |
+| `make debug` | Build with debugging symbols. |
+| `make test` | Execute automated tests. |
+| `make clean` | Remove the local build directory. |
+
+These commands require GNU Make to be installed.
+
+---
+
+## Visual Studio Code Integration
+
+The repository includes a dedicated VS Code configuration for Windows development.
+
+### Supported Features
+
+- C17 IntelliSense.
+- Automatic header resolution.
+- GCC build tasks.
+- GDB debugging configuration.
+- Graphical application execution.
+- Console application compilation.
+- Automated test execution.
+- Recommended development extensions.
+
+### Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl + Shift + B | Build the graphical application. |
+| F5 | Start the selected debugging configuration. |
+| Ctrl + F5 | Run without debugging. |
+| F9 | Toggle breakpoint. |
+| F10 | Step over. |
+| F11 | Step into. |
+| Shift + F5 | Stop debugging. |
+
+### Available Tasks
+
+- NAVAL ZERO: Build Graphics
+- NAVAL ZERO: Build Debug
+- NAVAL ZERO: Build Console
+- NAVAL ZERO: Run Tests
+- NAVAL ZERO: Run Graphics
+
+Open the project using:
 
 ```powershell
-.\NavalZero.exe
+code .
 ```
 
 ---
@@ -207,7 +457,9 @@ git checkout develop/v0.3.0
 
 Software quality is an essential part of NAVAL ZERO development.
 
-The project currently contains **100 automated tests** distributed across seven test suites.
+The testing infrastructure includes unit tests, integration tests, functional simulations and performance benchmarks.
+
+### Core Engine Testing — v0.3.0
 
 | Test Suite | Tests |
 |---|---:|
@@ -220,29 +472,87 @@ The project currently contains **100 automated tests** distributed across seven 
 | AI Integration | 14 |
 | **Total** | **100** |
 
-### Testing Results
+### Historical Testing Results
 
-- 100/100 automated tests passed.
-- 7/7 test suites passed.
+- 100/100 automated core engine tests passed.
+- 7/7 core engine test suites passed.
 - 300 functional AI combat simulations.
 - Manual gameplay validation.
 - Comparative AI performance benchmark.
 
+### Graphical PvE Integration Testing — v0.4.0
+
+The graphical combat integration was evaluated through 3,000 automated Player vs Environment simulations.
+
+| Metric | Result |
+|---|---:|
+| Completed matches | 3,000/3,000 |
+| Human-side victories | 579 |
+| AI victories | 2,421 |
+| Verified shots | 597,975 |
+| Simulated AI frames | 31,929,089 |
+| Simulation test groups | 3/3 |
+| Average shots per match | 199.33 |
+
+The simulations evaluated:
+
+- Graphical combat state transitions.
+- AI turn management.
+- Non-blocking turn timing.
+- Shot validation.
+- Battlefield consistency.
+- Combat statistics.
+- Victory and defeat detection.
+- Match completion.
+- Prevention of additional attacks after match completion.
+- Behavior across simulated frame rates.
+
+The human-side player was controlled by an automated testing strategy. Therefore, these results should not be interpreted as measured win rates against real human players.
+
+### Architecture Regression Testing
+
+Following the project restructuring, the graphical and console build processes and the existing automated test infrastructure were executed again.
+
+Final visual effects integration tests will be added before the v0.4.0 release.
+
 ### Run Automated Tests
 
 ```powershell
-.\test.ps1
+.\scripts\test.ps1
 ```
 
 ### Run AI Benchmark
 
 ```powershell
-gcc -Wall -Wextra -Wpedantic -std=c17 -O2 benchmarks/benchmark_ia.c ia.c combate.c tablero.c barco.c -o benchmark_ia.exe -lm
+New-Item -ItemType Directory -Force -Path build | Out-Null
+
+gcc -Wall -Wextra -Wpedantic -std=c17 -O2 -Iinclude benchmarks/benchmark_ia.c src/ai/ia.c src/core/combate.c src/core/tablero.c src/core/barco.c -o build/benchmark_ia.exe -lm
 ```
 
+Execute the benchmark:
+
 ```powershell
-.\benchmark_ia.exe
+.\build\benchmark_ia.exe
 ```
+
+---
+
+## Development Principles
+
+NAVAL ZERO development follows several engineering principles.
+
+- Modular software architecture.
+- Separation of gameplay logic and presentation.
+- Reusable components.
+- Independent artificial intelligence.
+- Controlled dependencies.
+- Automated regression testing.
+- Performance measurement.
+- Incremental development.
+- Version-controlled milestones.
+- Clear technical documentation.
+
+The project prioritizes correctness and maintainability before introducing additional complexity.
 
 ---
 
@@ -252,8 +562,8 @@ gcc -Wall -Wextra -Wpedantic -std=c17 -O2 benchmarks/benchmark_ia.c ia.c combate
 |---|---|---|
 | v0.1.0 | Initial Release | Completed |
 | v0.2.0 | Combat Update | Completed |
-| v0.3.0 | Artificial Intelligence Update | Release Preparation |
-| v0.4.0 | Graphics Update | Planned |
+| v0.3.0 | Artificial Intelligence Update | Completed |
+| v0.4.0 | Graphics Update | In Development |
 | v0.5.0 | Audio Update | Planned |
 | v0.6.0 | Statistics and Progression Update | Planned |
 | v0.7.0 | Localization and Settings Update | Planned |
