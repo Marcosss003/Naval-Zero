@@ -11,7 +11,6 @@
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
 ![AI](https://img.shields.io/badge/AI-3%20Difficulty%20Levels-orange)
 ![Simulations](https://img.shields.io/badge/PvE%20Simulations-3000%2F3000-brightgreen)
-![Architecture](https://img.shields.io/badge/architecture-Modular-purple)
 ![Status](https://img.shields.io/badge/status-In%20Development-yellow)
 ![License](https://img.shields.io/badge/license-Proprietary-red)
 
@@ -233,82 +232,6 @@ The project separates gameplay logic, artificial intelligence, graphical renderi
 The graphical interface reuses the original gameplay engine instead of duplicating its combat rules.
 
 Visual effects are designed to represent gameplay events without modifying the underlying combat logic.
-
----
-
-## Project Structure
-
-The project uses a structured source and header directory architecture.
-
-```text
-Naval-Zero/
-|
-|-- .vscode/
-|   |-- c_cpp_properties.json
-|   |-- extensions.json
-|   |-- launch.json
-|   |-- settings.json
-|   `-- tasks.json
-|
-|-- src/
-|   |-- core/
-|   |-- ai/
-|   |-- console/
-|   |-- graphics/
-|   |-- ui/
-|   `-- effects/
-|
-|-- include/
-|   |-- core/
-|   |-- ai/
-|   |-- console/
-|   |-- graphics/
-|   |-- ui/
-|   `-- effects/
-|
-|-- assets/
-|   |-- audio/
-|   |-- textures/
-|   |-- fonts/
-|   `-- icons/
-|
-|-- tests/
-|-- benchmarks/
-|-- docs/
-|
-|-- scripts/
-|   |-- build.ps1
-|   `-- test.ps1
-|
-|-- build/
-|-- release/
-|
-|-- build.ps1
-|-- test.ps1
-|-- Makefile
-|-- README.md
-|-- CHANGELOG.md
-`-- .gitignore
-```
-
-### Directory Responsibilities
-
-| Directory | Description |
-|---|---|
-| `src/` | C source files organized by architectural layer. |
-| `include/` | Public and internal module headers. |
-| `assets/` | Current and future game resources. |
-| `tests/` | Automated tests and functional simulations. |
-| `benchmarks/` | Performance measurement tools. |
-| `docs/` | Project documentation and diagrams. |
-| `scripts/` | Build and testing automation. |
-| `.vscode/` | Development environment configuration. |
-| `build/` | Generated application binaries and build artifacts. |
-| `release/` | Local distribution packages. |
-
-The `build/` and `release/` directories are generated or created locally and are excluded from version control.
-
-The root-level PowerShell scripts are compatibility launchers for the main scripts located in `scripts/`.
 
 ---
 
