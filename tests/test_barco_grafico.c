@@ -1,11 +1,11 @@
 #include <stdlib.h>
 #include <time.h>
 #include "raylib.h"
-#include "../graficos.h"
-#include "../ui.h"
-#include "../tablero.h"
-#include "../tablero_grafico.h"
-#include "../barco_grafico.h"
+#include "graphics/graficos.h"
+#include "ui/ui.h"
+#include "core/tablero.h"
+#include "graphics/tablero_grafico.h"
+#include "graphics/barco_grafico.h"
 
 int main(void)
 {

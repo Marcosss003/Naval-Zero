@@ -2,9 +2,9 @@
 #include <time.h>
 
 #include "raylib.h"
-#include "../graficos.h"
-#include "../colocacion_grafica.h"
-#include "../acciones_colocacion.h"
+#include "graphics/graficos.h"
+#include "graphics/colocacion_grafica.h"
+#include "graphics/acciones_colocacion.h"
 
 int main(void)
 {

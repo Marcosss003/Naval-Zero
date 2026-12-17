@@ -3,8 +3,8 @@
 #include <string.h>
 #include <assert.h>
 
-#include "../resultado_grafico.h"
-#include "../ui.h"
+#include "graphics/resultado_grafico.h"
+#include "ui/ui.h"
 
 static int pruebasSuperadas = 0;
 

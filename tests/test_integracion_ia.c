@@ -3,10 +3,10 @@
 #include <stdlib.h>
 #include <assert.h>
 
-#include "../partida.h"
-#include "../ia.h"
-#include "../combate.h"
-#include "../tablero.h"
+#include "core/partida.h"
+#include "ai/ia.h"
+#include "core/combate.h"
+#include "core/tablero.h"
 
 static void prepararPartidaIA(
     Partida *partida,

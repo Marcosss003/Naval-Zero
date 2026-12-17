@@ -5,9 +5,9 @@
 
 #include "raylib.h"
 
-#include "../graficos.h"
-#include "../ui.h"
-#include "../preparacion_grafica.h"
+#include "graphics/graficos.h"
+#include "ui/ui.h"
+#include "graphics/preparacion_grafica.h"
 
 /* Obtener el nombre de la dificultad */
 

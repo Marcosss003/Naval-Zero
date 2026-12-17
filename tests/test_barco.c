@@ -1,7 +1,7 @@
 
 #include <stdio.h>
 #include <assert.h>
-#include "../barco.h"
+#include "core/barco.h"
 
 void probarInicializacion(void)
 {

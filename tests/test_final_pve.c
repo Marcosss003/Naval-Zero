@@ -3,8 +3,8 @@
 #include <assert.h>
 #include <string.h>
 
-#include "../victoria_grafica.h"
-#include "../ia_grafica.h"
+#include "graphics/victoria_grafica.h"
+#include "ai/ia_grafica.h"
 
 /* Preparar una partida PvE */
 

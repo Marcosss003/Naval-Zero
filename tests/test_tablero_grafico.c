@@ -1,7 +1,7 @@
 #include "raylib.h"
-#include "../graficos.h"
-#include "../ui.h"
-#include "../tablero_grafico.h"
+#include "graphics/graficos.h"
+#include "ui/ui.h"
+#include "graphics/tablero_grafico.h"
 
 int main(void)
 {

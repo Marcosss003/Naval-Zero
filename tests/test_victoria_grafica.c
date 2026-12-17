@@ -3,8 +3,8 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "../victoria_grafica.h"
-#include "../acciones_combate.h"
+#include "graphics/victoria_grafica.h"
+#include "graphics/acciones_combate.h"
 
 /* Buscar una casilla disponible */
 

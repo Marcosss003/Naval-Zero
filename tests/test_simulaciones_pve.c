@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <assert.h>
 
-#include "../ia_grafica.h"
-#include "../victoria_grafica.h"
+#include "ai/ia_grafica.h"
+#include "graphics/victoria_grafica.h"
 
 #define PARTIDAS_POR_DIFICULTAD 1000
 

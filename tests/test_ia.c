@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../ia.h"
+#include "ai/ia.h"
 
 /* PRUEBAS DE INICIALIZACION */
 

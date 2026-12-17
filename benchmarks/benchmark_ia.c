@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "../ia.h"
-#include "../combate.h"
-#include "../tablero.h"
+#include "ai/ia.h"
+#include "core/combate.h"
+#include "core/tablero.h"
 
 #define NUM_SIMULACIONES 1000
 #define NUM_DIFICULTADES 3

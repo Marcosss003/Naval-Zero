@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../tablero.h"
+#include "core/tablero.h"
 
 void probarInicializacion(void)
 {

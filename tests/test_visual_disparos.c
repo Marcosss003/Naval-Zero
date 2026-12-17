@@ -3,12 +3,12 @@
 
 #include "raylib.h"
 
-#include "../graficos.h"
-#include "../ui.h"
-#include "../tablero_grafico.h"
-#include "../barco_grafico.h"
-#include "../disparo_grafico.h"
-#include "../combate.h"
+#include "graphics/graficos.h"
+#include "ui/ui.h"
+#include "graphics/tablero_grafico.h"
+#include "graphics/barco_grafico.h"
+#include "graphics/disparo_grafico.h"
+#include "core/combate.h"
 
 /* Preparar dos flotas aleatorias */
 

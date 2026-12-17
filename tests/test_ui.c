@@ -1,6 +1,6 @@
 #include "raylib.h"
-#include "../graficos.h"
-#include "../ui.h"
+#include "graphics/graficos.h"
+#include "ui/ui.h"
 
 int main(void)
 {

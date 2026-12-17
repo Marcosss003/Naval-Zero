@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "../preparacion_grafica.h"
+#include "graphics/preparacion_grafica.h"
 
 /* Contar las casillas ocupadas */
 

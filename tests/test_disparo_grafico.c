@@ -3,8 +3,8 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "../disparo_grafico.h"
-#include "../combate.h"
+#include "graphics/disparo_grafico.h"
+#include "core/combate.h"
 
 /* Mostrar una prueba superada */
 

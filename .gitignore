@@ -54,4 +54,5 @@ dkms.conf
 # debug information files
 *.dwo
 release/
-NavalZero-*.zip
+NavalZero-*.zip/build/
+/release/

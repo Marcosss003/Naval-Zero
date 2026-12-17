@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../colocacion.h"
+#include "core/colocacion.h"
 
 static void prepararEntrada(const char *entrada)
 {

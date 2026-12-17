@@ -1,4 +1,4 @@
-#include "../graficos.h"
+#include "graphics/graficos.h"
 
 int main(void)
 {

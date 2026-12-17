@@ -3,8 +3,8 @@
 #include <assert.h>
 #include <string.h>
 
-#include "../resultado_grafico.h"
-#include "../ui.h"
+#include "graphics/resultado_grafico.h"
+#include "ui/ui.h"
 
 /* Preparar un resultado de combate */
 

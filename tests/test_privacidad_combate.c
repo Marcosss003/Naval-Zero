@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <assert.h>
 
-#include "../acciones_combate.h"
+#include "graphics/acciones_combate.h"
 
 /* Buscar una casilla de agua sin disparar */
 

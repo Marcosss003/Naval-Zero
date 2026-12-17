@@ -4,7 +4,7 @@
 #include <assert.h>
 #include <math.h>
 
-#include "../ia_grafica.h"
+#include "ai/ia_grafica.h"
 
 static int pruebasSuperadas = 0;
 

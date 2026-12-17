@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "../objetivo_grafico.h"
+#include "graphics/objetivo_grafico.h"
 
 static int pruebasSuperadas = 0;
 

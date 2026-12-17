@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../partida.h"
+#include "core/partida.h"
 
 void probarInicializacionJugador(void)
 {

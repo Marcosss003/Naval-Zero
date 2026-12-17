@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
-#include "../combate.h"
+#include "core/combate.h"
 
 void testDisparoValido(void)
 {

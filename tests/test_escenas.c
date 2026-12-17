@@ -3,7 +3,7 @@
 #include <string.h>
 #include <assert.h>
 
-#include "../escenas.h"
+#include "graphics/escenas.h"
 
 static void prueba101(void)
 {

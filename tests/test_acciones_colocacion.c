@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <assert.h>
 
-#include "../acciones_colocacion.h"
+#include "graphics/acciones_colocacion.h"
 
 /* Contar las casillas ocupadas */
 

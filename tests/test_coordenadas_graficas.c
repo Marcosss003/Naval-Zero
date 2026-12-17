@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <assert.h>
-#include "../tablero_grafico.h"
+#include "graphics/tablero_grafico.h"
 
 /* Prueba 116 */
 
