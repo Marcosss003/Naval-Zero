@@ -505,12 +505,164 @@ static AccionCombateGrafico dibujarPrivacidadCombate(
     }
 }
 
-/* Dibujar la pantalla completa de combate */
+/* Dibujar el barrido animado del radar enemigo */
 
-AccionCombateGrafico dibujarCombateGrafico(
+static void dibujarRadarEnemigoAnimado(
+    const TableroGrafico *tablero,
+    const ControlAnimaciones *animaciones
+)
+{
+    if (
+        tablero == NULL ||
+        animaciones == NULL ||
+        !radarGraficoActivo(&animaciones->radar)
+    )
+    {
+        return;
+    }
+
+    float dimension =
+        (float)TAM_TABLERO *
+        (float)tablero->tamCasilla;
+
+    if (dimension <= 0.0f)
+    {
+        return;
+    }
+
+    Vector2 centro =
+    {
+        (float)tablero->x + dimension / 2.0f,
+        (float)tablero->y + dimension / 2.0f
+    };
+
+    float radio =
+        dimension * 0.46f;
+
+    float angulo =
+        animaciones->radar.angulo;
+
+    float anchoSegmento =
+        ANGULO_ESTELA_RADAR /
+        (float)NUM_SEGMENTOS_ESTELA_RADAR;
+
+    /* Limitar el renderizado al tablero */
+
+    BeginScissorMode(
+        (int)tablero->x,
+        (int)tablero->y,
+        (int)dimension,
+        (int)dimension
+    );
+
+    /* Dibujar los circulos concentricos */
+
+    for (
+        int i = 1;
+        i <= NUM_CIRCULOS_RADAR;
+        i++
+    )
+    {
+        float radioCirculo =
+            radio *
+            (float)i /
+            (float)NUM_CIRCULOS_RADAR;
+
+        DrawCircleLinesV(
+            centro,
+            radioCirculo,
+            Fade(UI_PRINCIPAL, 0.18f)
+        );
+    }
+
+    /* Dibujar la estela transparente */
+
+    for (
+        int i = 0;
+        i < NUM_SEGMENTOS_ESTELA_RADAR;
+        i++
+    )
+    {
+        float progreso =
+            (float)i /
+            (float)NUM_SEGMENTOS_ESTELA_RADAR;
+
+        float anguloFinal =
+            angulo -
+            (float)i * anchoSegmento;
+
+        float anguloInicial =
+            anguloFinal - anchoSegmento;
+
+        Vector2 puntoInicial =
+            calcularPuntoRadarGrafico(
+                centro,
+                radio,
+                anguloInicial
+            );
+
+        Vector2 puntoFinal =
+            calcularPuntoRadarGrafico(
+                centro,
+                radio,
+                anguloFinal
+            );
+
+        float opacidad =
+            calcularOpacidadEstelaRadar(
+                progreso
+            );
+
+        DrawTriangle(
+            centro,
+            puntoFinal,
+            puntoInicial,
+            Fade(
+                UI_PRINCIPAL,
+                opacidad * 0.20f
+            )
+        );
+    }
+
+    /* Dibujar la linea de barrido */
+
+    Vector2 extremo =
+        calcularPuntoRadarGrafico(
+            centro,
+            radio,
+            angulo
+        );
+
+    DrawLineEx(
+        centro,
+        extremo,
+        5.0f,
+        Fade(UI_PRINCIPAL, 0.08f)
+    );
+
+    DrawLineEx(
+        centro,
+        extremo,
+        2.0f,
+        Fade(UI_PRINCIPAL, 0.65f)
+    );
+
+    DrawCircleV(
+        centro,
+        3.0f,
+        Fade(UI_PRINCIPAL, 0.65f)
+    );
+
+    EndScissorMode();
+}
+
+/* Dibujar la pantalla de combate con animaciones */
+
+AccionCombateGrafico dibujarCombateGraficoAnimado(
     CombateGrafico *combate,
     const Partida *partida,
-    const IAGrafica *iaGrafica
+    const IAGrafica *iaGrafica,
+    const ControlAnimaciones *animaciones
 )
 {
     if (
@@ -593,11 +745,18 @@ AccionCombateGrafico dibujarCombateGrafico(
         tableroPropio
     );
 
-    /* Dibujar el radar enemigo */
+    /* Dibujar el tablero enemigo */
 
     dibujarTableroGrafico(
         &combate->tableroEnemigo,
         "RADAR ENEMIGO"
+    );
+
+    /* Dibujar el radar antes de los disparos */
+
+    dibujarRadarEnemigoAnimado(
+        &combate->tableroEnemigo,
+        animaciones
     );
 
     dibujarDisparosGraficos(
@@ -653,4 +812,20 @@ AccionCombateGrafico dibujarCombateGrafico(
     }
 
     return ACCION_COMBATE_NINGUNA;
+}
+
+/* Mantener la compatibilidad con el renderizado anterior */
+
+AccionCombateGrafico dibujarCombateGrafico(
+    CombateGrafico *combate,
+    const Partida *partida,
+    const IAGrafica *iaGrafica
+)
+{
+    return dibujarCombateGraficoAnimado(
+        combate,
+        partida,
+        iaGrafica,
+        NULL
+    );
 }

@@ -15,6 +15,7 @@
 #include "graphics/acciones_combate.h"
 #include "graphics/victoria_grafica.h"
 #include "ai/ia_grafica.h"
+#include "effects/control_animaciones.h"
 
 /* Volver desde la fase de preparacion */
 
@@ -27,6 +28,14 @@ static void cancelarPreparacionGrafica(
 
     reiniciarIAGrafica(
         &contexto->iaGrafica
+    );
+
+    reiniciarAnimacionesContextoGrafico(
+        contexto
+    );
+
+    reiniciarDetectorContextoGrafico(
+        contexto
     );
 
     if (contexto->modo == MODO_PVE)
@@ -150,10 +159,259 @@ static void dibujarEscenaColocacion(
     }
 }
 
+/* Comprobar si el combate espera una animacion */
+
+static int combateEsperandoAnimacion(
+    const ContextoGrafico *contexto
+)
+{
+    if (contexto == NULL)
+    {
+        return 0;
+    }
+
+    return existeEventoPendienteContextoGrafico(
+               contexto
+           ) ||
+           existenAnimacionesCombateActivas(
+               &contexto->animaciones
+           );
+}
+
+/* Obtener la transicion correspondiente al turno */
+
+static TipoTransicionGrafica obtenerTransicionTurno(
+    const ContextoGrafico *contexto
+)
+{
+    if (contexto == NULL)
+    {
+        return TRANSICION_NINGUNA;
+    }
+
+    const Partida *partida =
+        &contexto->partida;
+
+    const ControlCombateGrafico *control =
+        &contexto->combate.control;
+
+    if (
+        partida->finalizada ||
+        partida->turnoActual < 0 ||
+        partida->turnoActual >= NUM_JUGADORES
+    )
+    {
+        return TRANSICION_NINGUNA;
+    }
+
+    if (
+        control->estado ==
+        COMBATE_GRAFICO_TURNO_IA
+    )
+    {
+        if (
+            partida->modo == MODO_PVE &&
+            partida->jugadores[
+                partida->turnoActual
+            ].tipo == JUGADOR_IA
+        )
+        {
+            return TRANSICION_TURNO_IA;
+        }
+
+        return TRANSICION_NINGUNA;
+    }
+
+    if (
+        control->estado !=
+        COMBATE_GRAFICO_ESPERANDO_DISPARO
+    )
+    {
+        return TRANSICION_NINGUNA;
+    }
+
+    if (
+        control->jugadorVisible !=
+        partida->turnoActual
+    )
+    {
+        return TRANSICION_NINGUNA;
+    }
+
+    if (
+        partida->jugadores[
+            partida->turnoActual
+        ].tipo != JUGADOR_HUMANO
+    )
+    {
+        return TRANSICION_NINGUNA;
+    }
+
+    if (partida->turnoActual == 0)
+    {
+        return TRANSICION_JUGADOR_1;
+    }
+
+    return TRANSICION_JUGADOR_2;
+}
+
+/* Iniciar la animacion de un nuevo turno */
+
+static void iniciarTransicionTurno(
+    ContextoGrafico *contexto
+)
+{
+    if (contexto == NULL)
+    {
+        return;
+    }
+
+    TipoTransicionGrafica tipo =
+        obtenerTransicionTurno(contexto);
+
+    if (tipo == TRANSICION_NINGUNA)
+    {
+        return;
+    }
+
+    iniciarTransicionAnimada(
+        &contexto->animaciones,
+        tipo
+    );
+}
+
+/* Gestionar los cambios de estado del combate */
+
+static void gestionarTransicionCombate(
+    ContextoGrafico *contexto,
+    EstadoCombateGrafico estadoAnterior
+)
+{
+    if (contexto == NULL)
+    {
+        return;
+    }
+
+    EstadoCombateGrafico estadoActual =
+        contexto->combate.control.estado;
+
+    /* Evitar reiniciar la animacion cada fotograma */
+
+    if (estadoActual == estadoAnterior)
+    {
+        return;
+    }
+
+    switch (estadoActual)
+    {
+        case COMBATE_GRAFICO_ESPERANDO_DISPARO:
+        case COMBATE_GRAFICO_TURNO_IA:
+
+            iniciarTransicionTurno(
+                contexto
+            );
+
+            break;
+
+        case COMBATE_GRAFICO_MOSTRANDO_RESULTADO:
+        case COMBATE_GRAFICO_PRIVACIDAD:
+        case COMBATE_GRAFICO_FINALIZADO:
+        case COMBATE_GRAFICO_CANCELADO:
+
+            reiniciarTransicionGrafica(
+                &contexto->animaciones.transicion
+            );
+
+            break;
+
+        default:
+
+            break;
+    }
+}
+
+/* Dibujar la transicion del turno actual */
+
+static void dibujarTransicionTurno(
+    const ContextoGrafico *contexto
+)
+{
+    if (contexto == NULL)
+    {
+        return;
+    }
+
+    EstadoCombateGrafico estado =
+        contexto->combate.control.estado;
+
+    /* No mostrar transiciones durante la privacidad */
+
+    if (
+        estado !=
+            COMBATE_GRAFICO_ESPERANDO_DISPARO &&
+        estado !=
+            COMBATE_GRAFICO_TURNO_IA
+    )
+    {
+        return;
+    }
+
+    if (!transicionAnimadaActiva(
+        &contexto->animaciones
+    ))
+    {
+        return;
+    }
+
+    Rectangle zona =
+    {
+        0.0f,
+        70.0f,
+        (float)ANCHO_VENTANA,
+        140.0f
+    };
+
+    dibujarTransicionAnimada(
+        &contexto->animaciones,
+        zona
+    );
+}
+
+/* Filtrar las acciones durante una animacion */
+
+static AccionCombateGrafico filtrarAccionAnimada(
+    const ContextoGrafico *contexto,
+    AccionCombateGrafico accion
+)
+{
+    if (!combateEsperandoAnimacion(contexto))
+    {
+        return accion;
+    }
+
+    /*
+     * Permitir abandonar el combate,
+     * pero impedir avanzar de turno
+     * mientras haya animaciones pendientes.
+     */
+
+    if (
+        accion == ACCION_COMBATE_DISPARAR ||
+        accion == ACCION_COMBATE_CONTINUAR ||
+        accion == ACCION_COMBATE_CONFIRMAR_PRIVACIDAD
+    )
+    {
+        return ACCION_COMBATE_NINGUNA;
+    }
+
+    return accion;
+}
+
 /* Gestionar la escena de combate */
 
 static void dibujarEscenaCombate(
-    ContextoGrafico *contexto
+    ContextoGrafico *contexto,
+    float deltaTiempo
 )
 {
     CombateGrafico *combate =
@@ -170,14 +428,46 @@ static void dibujarEscenaCombate(
     EstadoCombateGrafico estadoAnterior =
         combate->control.estado;
 
-    /* Dibujar y detectar una accion */
+    /* Recuperar posibles eventos pendientes */
+
+    procesarEventosContextoGrafico(
+        contexto
+    );
+
+    /* Dibujar el combate con el radar animado */
 
     AccionCombateGrafico accion =
-        dibujarCombateGrafico(
+        dibujarCombateGraficoAnimado(
             combate,
             partida,
-            iaGrafica
+            iaGrafica,
+            &contexto->animaciones
         );
+
+    /* Dibujar las animaciones de combate */
+
+    if (
+        combate->control.estado ==
+        COMBATE_GRAFICO_MOSTRANDO_RESULTADO
+    )
+    {
+        dibujarAnimacionesCombate(
+            &contexto->animaciones
+        );
+    }
+
+    /* Dibujar la transicion sobre la interfaz */
+
+    dibujarTransicionTurno(
+        contexto
+    );
+
+    /* Filtrar acciones incompatibles */
+
+    accion = filtrarAccionAnimada(
+        contexto,
+        accion
+    );
 
     /* Procesar primero las acciones humanas */
 
@@ -196,6 +486,14 @@ static void dibujarEscenaCombate(
     {
         reiniciarIAGrafica(iaGrafica);
 
+        reiniciarAnimacionesContextoGrafico(
+            contexto
+        );
+
+        reiniciarDetectorContextoGrafico(
+            contexto
+        );
+
         contexto->preparacion.estado =
             PREPARACION_CANCELADA;
 
@@ -207,6 +505,32 @@ static void dibujarEscenaCombate(
         return;
     }
 
+    /* Detectar disparos del jugador humano */
+
+    procesarEventosContextoGrafico(
+        contexto
+    );
+
+    /* Limpiar efectos al cambiar de perspectiva */
+
+    if (
+        combate->control.estado ==
+        COMBATE_GRAFICO_PRIVACIDAD &&
+        estadoAnterior != COMBATE_GRAFICO_PRIVACIDAD
+    )
+    {
+        reiniciarAnimacionesContextoGrafico(
+            contexto
+        );
+    }
+
+    /* Detectar cambios de turno del jugador */
+
+    gestionarTransicionCombate(
+        contexto,
+        estadoAnterior
+    );
+
     /* Gestionar la finalizacion */
 
     if (combateListoParaResultados(
@@ -214,6 +538,11 @@ static void dibujarEscenaCombate(
         partida
     ))
     {
+        if (combateEsperandoAnimacion(contexto))
+        {
+            return;
+        }
+
         reiniciarIAGrafica(iaGrafica);
 
         cambiarEscena(
@@ -224,6 +553,11 @@ static void dibujarEscenaCombate(
         return;
     }
 
+    /* Guardar el estado anterior a la IA */
+
+    EstadoCombateGrafico estadoAntesIA =
+        combate->control.estado;
+
     /* Actualizar el temporizador enemigo */
 
     if (puedeDispararIACombateGrafico(
@@ -231,7 +565,7 @@ static void dibujarEscenaCombate(
         partida
     ))
     {
-        float deltaTiempo = 0.0f;
+        float tiempoIA = 0.0f;
 
         /* No acumular tiempo del turno anterior */
 
@@ -240,24 +574,42 @@ static void dibujarEscenaCombate(
             COMBATE_GRAFICO_TURNO_IA
         )
         {
-            deltaTiempo = GetFrameTime();
+            tiempoIA = deltaTiempo;
         }
         else
         {
             reiniciarIAGrafica(iaGrafica);
         }
 
-        actualizarIAGrafica(
-            iaGrafica,
-            &combate->control,
-            partida,
-            deltaTiempo
-        );
+        /* No disparar durante efectos pendientes */
+
+        if (!combateEsperandoAnimacion(contexto))
+        {
+            actualizarIAGrafica(
+                iaGrafica,
+                &combate->control,
+                partida,
+                tiempoIA
+            );
+        }
     }
     else
     {
         reiniciarIAGrafica(iaGrafica);
     }
+
+    /* Detectar disparos realizados por la IA */
+
+    procesarEventosContextoGrafico(
+        contexto
+    );
+
+    /* Gestionar los cambios provocados por la IA */
+
+    gestionarTransicionCombate(
+        contexto,
+        estadoAntesIA
+    );
 }
 
 /* Dibujar los resultados provisionales */
@@ -428,6 +780,14 @@ static void dibujarEscenaResultados(
             &contexto->iaGrafica
         );
 
+        reiniciarAnimacionesContextoGrafico(
+            contexto
+        );
+
+        reiniciarDetectorContextoGrafico(
+            contexto
+        );
+
         cambiarEscena(
             &contexto->escenas,
             ESCENA_MENU_PRINCIPAL
@@ -496,7 +856,8 @@ static void dibujarEscenaProvisional(
 /* Gestion del renderizado */
 
 static void dibujarEscena(
-    ContextoGrafico *contexto
+    ContextoGrafico *contexto,
+    float deltaTiempo
 )
 {
     switch (obtenerEscenaActual(
@@ -538,7 +899,8 @@ static void dibujarEscena(
         case ESCENA_COMBATE:
 
             dibujarEscenaCombate(
-                contexto
+                contexto,
+                deltaTiempo
             );
 
             break;
@@ -582,12 +944,20 @@ static void gestionarCambioEscena(
         return;
     }
 
-    /* Eliminar cualquier temporizador pendiente */
+    /* Limpiar sistemas al abandonar el combate */
 
     if (escenaAnterior == ESCENA_COMBATE)
     {
         reiniciarIAGrafica(
             &contexto->iaGrafica
+        );
+
+        reiniciarAnimacionesContextoGrafico(
+            contexto
+        );
+
+        reiniciarDetectorContextoGrafico(
+            contexto
         );
     }
 
@@ -602,6 +972,14 @@ static void gestionarCambioEscena(
 
             reiniciarIAGrafica(
                 &contexto->iaGrafica
+            );
+
+            reiniciarAnimacionesContextoGrafico(
+                contexto
+            );
+
+            reiniciarDetectorContextoGrafico(
+                contexto
             );
 
             iniciarPreparacionGrafica(
@@ -620,6 +998,14 @@ static void gestionarCambioEscena(
                 &contexto->iaGrafica
             );
 
+            reiniciarAnimacionesContextoGrafico(
+                contexto
+            );
+
+            reiniciarDetectorContextoGrafico(
+                contexto
+            );
+
             if (
                 contexto->preparacion.estado ==
                 PREPARACION_COMPLETADA
@@ -628,6 +1014,16 @@ static void gestionarCambioEscena(
                 inicializarCombateGrafico(
                     &contexto->combate,
                     &contexto->partida
+                );
+
+                sincronizarDetectorContextoGrafico(
+                    contexto
+                );
+
+                /* Iniciar la transicion del primer turno */
+
+                iniciarTransicionTurno(
+                    contexto
                 );
             }
             else
@@ -682,10 +1078,23 @@ void iniciarInterfazGrafica(void)
                 &contexto.escenas
             );
 
+        /* Obtener el tiempo del fotograma */
+
+        float deltaTiempo =
+            GetFrameTime();
+
+        /* Actualizar los sistemas visuales */
+
+        actualizarAnimacionesContextoGrafico(
+            &contexto,
+            deltaTiempo
+        );
+
         BeginDrawing();
 
         dibujarEscena(
-            &contexto
+            &contexto,
+            deltaTiempo
         );
 
         EndDrawing();

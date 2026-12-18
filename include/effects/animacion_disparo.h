@@ -4,12 +4,18 @@
 #include "raylib.h"
 #include "effects/efectos_graficos.h"
 
-#define MAX_ESTELA_DISPARO 12
+/* Configuracion visual de la estela */
 
-#define RADIO_PROYECTIL 4.0f
-#define RADIO_RESPLANDOR 10.0f
+#define MAX_ESTELA_DISPARO 20
 
-#define SEPARACION_ESTELA 0.018f
+/* Dimensiones del proyectil */
+
+#define RADIO_PROYECTIL 5.5f
+#define RADIO_RESPLANDOR 14.0f
+
+/* Separacion relativa entre puntos de la estela */
+
+#define SEPARACION_ESTELA 0.015f
 
 /* Estado de una animacion de disparo */
 

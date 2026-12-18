@@ -1,14 +1,5 @@
-
-# NAVAL_ZERO_INCLUDE_WRAPPER
-
-Set-Location (Split-Path $PSScriptRoot -Parent)
-
-New-Item -ItemType Directory `
-    -Force -Path "build/tests" | Out-Null
-
-function gcc {
-    & gcc.exe -Iinclude @args
-}
+# NAVAL ZERO - AUTOMATED TEST SUITE
+# Version 0.4.0 - Graphics Update
 
 $ErrorActionPreference = "Stop"
 
@@ -16,13 +7,26 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 
 Clear-Host
 
+# Directorio de ejecutables
+
+New-Item -ItemType Directory `
+    -Force -Path "build/tests" | Out-Null
+
+# Contadores generales
+
 $script:ModulosSuperados = 0
 $script:PruebasSuperadas = 0
+$script:RegresionesSuperadas = 0
+$script:ComprobacionesRegresion = 0
 
-$TotalModulos = 23
+$TotalModulos = 34
 $TotalPruebas = 407
+$TotalRegresiones = 11
 
-$CronometroTotal = [System.Diagnostics.Stopwatch]::StartNew()
+$CronometroTotal = `
+    [System.Diagnostics.Stopwatch]::StartNew()
+
+# Bibliotecas
 
 $BibliotecasGraficas = @(
     "-lraylib",
@@ -31,6 +35,8 @@ $BibliotecasGraficas = @(
     "-lwinmm",
     "-lm"
 )
+
+# Dependencias del motor
 
 $MotorPartida = @(
     "src/core/partida.c",
@@ -66,15 +72,44 @@ $ModulosFinalPvE = @(
     "src/graphics/control_combate_grafico.c"
 )
 
+# Dependencias del sistema de animaciones
+
+$ModulosAnimaciones = @(
+    "src/effects/efectos_graficos.c",
+    "src/effects/animacion_disparo.c",
+    "src/effects/efecto_agua.c",
+    "src/effects/particulas_graficas.c",
+    "src/effects/efecto_impacto.c",
+    "src/effects/efecto_hundimiento.c",
+    "src/effects/radar_grafico.c",
+    "src/effects/transiciones_graficas.c",
+    "src/effects/control_animaciones.c"
+)
+
+$ModulosEventosAnimacion = @(
+    "src/effects/eventos_animacion.c",
+    "src/graphics/control_combate_grafico.c"
+)
+
+$ModulosProyectiles = @(
+    "src/effects/proyectiles_graficos.c",
+    "src/effects/eventos_animacion.c",
+    "src/graphics/tablero_grafico.c",
+    "src/ui/ui.c"
+)
+
+# Funcion general de compilacion y pruebas
+
 function EjecutarPruebas
 {
     param(
         [string]$Modulo,
         [string[]]$Archivos,
         [string]$Ejecutable,
-        [int]$Cantidad,
+        [int]$Cantidad = 0,
         [string[]]$Bibliotecas = @(),
-        [switch]$Optimizar
+        [switch]$Optimizar,
+        [switch]$Regresion
     )
 
     Write-Host ""
@@ -82,7 +117,13 @@ function EjecutarPruebas
     Write-Host "MODULO: $Modulo" -ForegroundColor Cyan
     Write-Host "====================================" -ForegroundColor Cyan
 
-    # Comprobar la existencia de los archivos fuente
+    # Eliminar dependencias duplicadas
+
+    $Archivos = @(
+        $Archivos | Select-Object -Unique
+    )
+
+    # Comprobar archivos fuente
 
     foreach ($Archivo in $Archivos)
     {
@@ -92,13 +133,14 @@ function EjecutarPruebas
         }
     }
 
-    # Configurar las opciones de compilacion
+    # Configurar compilacion
 
     $Opciones = @(
         "-Wall",
         "-Wextra",
         "-Wpedantic",
-        "-std=c17"
+        "-std=c17",
+        "-Iinclude"
     )
 
     if ($Optimizar)
@@ -106,26 +148,59 @@ function EjecutarPruebas
         $Opciones += "-O2"
     }
 
-    # Compilar el modulo
+    $RutaEjecutable = Join-Path `
+        "build/tests" $Ejecutable
+
+    # Evitar ejecutar binarios antiguos
+
+    if (Test-Path -LiteralPath $RutaEjecutable)
+    {
+        Remove-Item -LiteralPath $RutaEjecutable -Force
+    }
 
     Write-Host "Compilando..."
 
-    & gcc @Opciones @Archivos -o $Ejecutable @Bibliotecas
+    & gcc.exe @Opciones @Archivos `
+        -o $RutaEjecutable @Bibliotecas
 
     if ($LASTEXITCODE -ne 0)
     {
         throw "Error de compilacion en $Modulo"
     }
 
-    # Medir el tiempo de ejecucion
+    if (-not (Test-Path -LiteralPath $RutaEjecutable -PathType Leaf))
+    {
+        throw "No se ha generado el ejecutable de $Modulo"
+    }
+
+    # Ejecutar y medir el tiempo
 
     Write-Host "Ejecutando pruebas..."
 
-    $CronometroModulo = [System.Diagnostics.Stopwatch]::StartNew()
+    $CronometroModulo = `
+        [System.Diagnostics.Stopwatch]::StartNew()
 
-    & ".\$Ejecutable"
+    if ($Regresion)
+    {
+        # Capturar y mostrar los resultados reales
 
-    $CodigoSalida = $LASTEXITCODE
+        $Salida = @(
+            & ".\$RutaEjecutable"
+        )
+
+        $CodigoSalida = $LASTEXITCODE
+
+        foreach ($Linea in $Salida)
+        {
+            Write-Host $Linea
+        }
+    }
+    else
+    {
+        & ".\$RutaEjecutable"
+
+        $CodigoSalida = $LASTEXITCODE
+    }
 
     $CronometroModulo.Stop()
 
@@ -134,19 +209,76 @@ function EjecutarPruebas
         throw "Error durante las pruebas de $Modulo"
     }
 
-    # Registrar las pruebas superadas
+    # Registrar los resultados
+
+    if ($Regresion)
+    {
+        $TextoSalida = $Salida -join "`n"
+
+        $ResultadoTotal = [regex]::Match(
+            $TextoSalida,
+            '(?im)^\s*Pruebas totales:\s*(\d+)\s*$'
+        )
+
+        $ResultadoCorrectas = [regex]::Match(
+            $TextoSalida,
+            '(?im)^\s*Pruebas correctas:\s*(\d+)\s*$'
+        )
+
+        $ResultadoFallidas = [regex]::Match(
+            $TextoSalida,
+            '(?im)^\s*Pruebas fallidas:\s*(\d+)\s*$'
+        )
+
+        if (
+            -not $ResultadoTotal.Success -or
+            -not $ResultadoCorrectas.Success -or
+            -not $ResultadoFallidas.Success
+        )
+        {
+            throw "Resumen de regresion no reconocido en $Modulo"
+        }
+
+        $Totales = [int]$ResultadoTotal.Groups[1].Value
+
+        $Correctas = [int]$ResultadoCorrectas.Groups[1].Value
+
+        $Fallidas = [int]$ResultadoFallidas.Groups[1].Value
+
+        if (
+            $Totales -le 0 -or
+            $Correctas -ne $Totales -or
+            $Fallidas -ne 0
+        )
+        {
+            throw "Resultados de regresion incorrectos en $Modulo"
+        }
+
+        $script:RegresionesSuperadas++
+
+        $script:ComprobacionesRegresion += $Correctas
+
+        Write-Host "Comprobaciones: $Correctas/$Totales"
+    }
+    else
+    {
+        $script:PruebasSuperadas += $Cantidad
+
+        Write-Host "Grupos de pruebas: $Cantidad/$Cantidad"
+    }
 
     $script:ModulosSuperados++
-    $script:PruebasSuperadas += $Cantidad
 
-    $TiempoModulo = "{0:F3}" -f $CronometroModulo.Elapsed.TotalSeconds
+    $TiempoModulo = "{0:F3}" -f `
+        $CronometroModulo.Elapsed.TotalSeconds
 
     Write-Host ""
     Write-Host "[OK] Modulo superado: $Modulo" -ForegroundColor Green
-    Write-Host "Grupos de pruebas: $Cantidad/$Cantidad"
     Write-Host "Tiempo de ejecucion: $TiempoModulo segundos"
     Write-Host "Progreso: $ModulosSuperados/$TotalModulos modulos"
 }
+
+# Cabecera
 
 Write-Host "====================================" -ForegroundColor Cyan
 Write-Host "          NAVAL ZERO" -ForegroundColor Cyan
@@ -155,7 +287,12 @@ Write-Host "====================================" -ForegroundColor Cyan
 
 Write-Host "Version: 0.4.0 - Graphics Update"
 Write-Host "Modulos previstos: $TotalModulos"
-Write-Host "Grupos de pruebas previstos: $TotalPruebas"
+Write-Host "Grupos originales previstos: $TotalPruebas"
+Write-Host "Modulos de regresion previstos: $TotalRegresiones"
+
+# ====================================
+# BLOQUE 1: MOTOR Y SISTEMA GRAFICO
+# ====================================
 
 # 1. Barco
 
@@ -232,7 +369,10 @@ EjecutarPruebas `
 
 EjecutarPruebas `
     -Modulo "Integracion IA" `
-    -Archivos (@("tests/test_integracion_ia.c") + $MotorPartida) `
+    -Archivos (
+        @("tests/test_integracion_ia.c") +
+        $MotorPartida
+    ) `
     -Ejecutable "test_integracion_ia.exe" `
     -Cantidad 14
 
@@ -465,13 +605,164 @@ EjecutarPruebas `
     -Bibliotecas @("-lm") `
     -Optimizar
 
-# Detener el cronometro general
+# ====================================
+# BLOQUE 2: REGRESION DE ANIMACIONES
+# ====================================
+
+Write-Host ""
+Write-Host "====================================" -ForegroundColor Cyan
+Write-Host "    REGRESION DE ANIMACIONES" -ForegroundColor Cyan
+Write-Host "====================================" -ForegroundColor Cyan
+
+# 24. Efectos graficos
+
+EjecutarPruebas `
+    -Modulo "Regresion - Efectos graficos" `
+    -Archivos @(
+        "tests/test_regresion_efectos_graficos.c",
+        "src/effects/efectos_graficos.c"
+    ) `
+    -Ejecutable "test_regresion_efectos_graficos.exe" `
+    -Bibliotecas @("-lm") `
+    -Regresion
+
+# 25. Animacion de disparo
+
+EjecutarPruebas `
+    -Modulo "Regresion - Animacion de disparo" `
+    -Archivos @(
+        "tests/test_regresion_animacion_disparo.c",
+        "src/effects/animacion_disparo.c",
+        "src/effects/efectos_graficos.c"
+    ) `
+    -Ejecutable "test_regresion_animacion_disparo.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 26. Efecto de agua
+
+EjecutarPruebas `
+    -Modulo "Regresion - Efecto de agua" `
+    -Archivos @(
+        "tests/test_regresion_efecto_agua.c",
+        "src/effects/efecto_agua.c",
+        "src/effects/efectos_graficos.c"
+    ) `
+    -Ejecutable "test_regresion_efecto_agua.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 27. Particulas graficas
+
+EjecutarPruebas `
+    -Modulo "Regresion - Particulas graficas" `
+    -Archivos @(
+        "tests/test_regresion_particulas_graficas.c",
+        "src/effects/particulas_graficas.c"
+    ) `
+    -Ejecutable "test_regresion_particulas_graficas.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 28. Efecto de impacto
+
+EjecutarPruebas `
+    -Modulo "Regresion - Efecto de impacto" `
+    -Archivos @(
+        "tests/test_regresion_efecto_impacto.c",
+        "src/effects/efecto_impacto.c",
+        "src/effects/efectos_graficos.c",
+        "src/effects/particulas_graficas.c"
+    ) `
+    -Ejecutable "test_regresion_efecto_impacto.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 29. Efecto de hundimiento
+
+EjecutarPruebas `
+    -Modulo "Regresion - Efecto de hundimiento" `
+    -Archivos @(
+        "tests/test_regresion_efecto_hundimiento.c",
+        "src/effects/efecto_hundimiento.c",
+        "src/effects/efectos_graficos.c",
+        "src/effects/particulas_graficas.c"
+    ) `
+    -Ejecutable "test_regresion_efecto_hundimiento.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 30. Radar grafico
+
+EjecutarPruebas `
+    -Modulo "Regresion - Radar grafico" `
+    -Archivos @(
+        "tests/test_regresion_radar_grafico.c",
+        "src/effects/radar_grafico.c"
+    ) `
+    -Ejecutable "test_regresion_radar_grafico.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 31. Transiciones graficas
+
+EjecutarPruebas `
+    -Modulo "Regresion - Transiciones graficas" `
+    -Archivos @(
+        "tests/test_regresion_transiciones_graficas.c",
+        "src/effects/transiciones_graficas.c"
+    ) `
+    -Ejecutable "test_regresion_transiciones_graficas.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 32. Control de animaciones
+
+EjecutarPruebas `
+    -Modulo "Regresion - Control de animaciones" `
+    -Archivos (
+        @("tests/test_regresion_control_animaciones.c") +
+        $ModulosAnimaciones
+    ) `
+    -Ejecutable "test_regresion_control_animaciones.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# 33. Detector de eventos
+
+EjecutarPruebas `
+    -Modulo "Regresion - Detector de eventos" `
+    -Archivos (
+        @("tests/test_regresion_eventos_animacion.c") +
+        $ModulosEventosAnimacion +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_regresion_eventos_animacion.exe" `
+    -Bibliotecas @("-lm") `
+    -Regresion
+
+# 34. Proyectiles graficos
+
+EjecutarPruebas `
+    -Modulo "Regresion - Proyectiles graficos" `
+    -Archivos (
+        @("tests/test_regresion_proyectiles_graficos.c") +
+        $ModulosProyectiles +
+        $ModulosAnimaciones +
+        $MotorPartida
+    ) `
+    -Ejecutable "test_regresion_proyectiles_graficos.exe" `
+    -Bibliotecas $BibliotecasGraficas `
+    -Regresion
+
+# ====================================
+# RESUMEN FINAL
+# ====================================
 
 $CronometroTotal.Stop()
 
-$TiempoTotal = "{0:F3}" -f $CronometroTotal.Elapsed.TotalSeconds
-
-# Resumen final
+$TiempoTotal = "{0:F3}" -f `
+    $CronometroTotal.Elapsed.TotalSeconds
 
 Write-Host ""
 Write-Host "====================================" -ForegroundColor Cyan
@@ -479,17 +770,28 @@ Write-Host "          RESUMEN FINAL" -ForegroundColor Cyan
 Write-Host "====================================" -ForegroundColor Cyan
 
 Write-Host "Version: 0.4.0"
+
 Write-Host "Modulos superados: $ModulosSuperados/$TotalModulos"
-Write-Host "Grupos de pruebas superados: $PruebasSuperadas/$TotalPruebas"
+
+Write-Host "Grupos originales superados: $PruebasSuperadas/$TotalPruebas"
+
+Write-Host "Modulos de regresion superados: $RegresionesSuperadas/$TotalRegresiones"
+
+Write-Host "Comprobaciones de regresion superadas: $ComprobacionesRegresion"
+
 Write-Host "Tiempo total: $TiempoTotal segundos"
 
 if (
     $ModulosSuperados -ne $TotalModulos -or
-    $PruebasSuperadas -ne $TotalPruebas
+    $PruebasSuperadas -ne $TotalPruebas -or
+    $RegresionesSuperadas -ne $TotalRegresiones -or
+    $ComprobacionesRegresion -le 0
 )
 {
     throw "El resultado no coincide con las pruebas previstas."
 }
+
+# Simulaciones y validaciones originales
 
 Write-Host ""
 Write-Host "SIMULACIONES Y VALIDACIONES" -ForegroundColor Cyan
@@ -503,6 +805,8 @@ Write-Host "Turnos consecutivos de privacidad PvP: 100"
 Write-Host "Victorias adicionales simuladas: 100"
 Write-Host "Casillas verificadas como objetivos: 144"
 
+# Integracion grafica de IA
+
 Write-Host ""
 Write-Host "INTEGRACION GRAFICA DE IA" -ForegroundColor Cyan
 
@@ -514,9 +818,19 @@ Write-Host "Combinaciones de resultados finales: 8"
 Write-Host "Partidas completas PvE: 3000"
 Write-Host "Partidas por dificultad: 1000"
 
+# Sistema de animaciones
+
+Write-Host ""
+Write-Host "REGRESION DE ANIMACIONES" -ForegroundColor Cyan
+
+Write-Host "Modulos verificados: $RegresionesSuperadas"
+Write-Host "Comprobaciones superadas: $ComprobacionesRegresion"
+
 Write-Host ""
 Write-Host "[OK] TODAS LAS PRUEBAS SUPERADAS." -ForegroundColor Green
 
 Write-Host "====================================" -ForegroundColor Cyan
 Write-Host "         MAGASA INTERACTIVE" -ForegroundColor Cyan
 Write-Host "====================================" -ForegroundColor Cyan
+
+exit 0

@@ -5,30 +5,46 @@
 #include "effects/efectos_graficos.h"
 #include "effects/particulas_graficas.h"
 
+/* Longitud maxima de un barco */
+
 #define MAX_CASILLAS_HUNDIMIENTO 4
 
-#define NUM_PARTICULAS_HUNDIMIENTO 32
+/* Cantidad de particulas por casilla */
 
-#define VELOCIDAD_MINIMA_HUNDIMIENTO 60.0f
-#define VELOCIDAD_MAXIMA_HUNDIMIENTO 150.0f
+#define NUM_PARTICULAS_HUNDIMIENTO 48
 
-#define RADIO_MINIMO_PARTICULA_HUNDIMIENTO 1.5f
-#define RADIO_MAXIMO_PARTICULA_HUNDIMIENTO 4.0f
+/* Velocidad de las particulas */
 
-#define ACELERACION_HUNDIMIENTO 45.0f
+#define VELOCIDAD_MINIMA_HUNDIMIENTO 25.0f
+#define VELOCIDAD_MAXIMA_HUNDIMIENTO 65.0f
 
-#define RADIO_MAXIMO_ONDA_HUNDIMIENTO 56.0f
+/* Dimensiones de las particulas */
 
-#define RETRASO_DESTELLO_HUNDIMIENTO 0.10f
+#define RADIO_MINIMO_PARTICULA_HUNDIMIENTO 2.0f
+#define RADIO_MAXIMO_PARTICULA_HUNDIMIENTO 5.0f
+
+/* Aceleracion vertical */
+
+#define ACELERACION_HUNDIMIENTO 15.0f
+
+/* Dimension maxima de la onda expansiva */
+
+#define RADIO_MAXIMO_ONDA_HUNDIMIENTO 70.0f
+
+/* Retraso entre explosiones consecutivas */
+
+#define RETRASO_DESTELLO_HUNDIMIENTO 0.20f
+
+/* Paleta de colores del hundimiento */
 
 #define COLOR_HUNDIMIENTO_ROJO \
-    ((Color){241, 109, 86, 255})
+    ((Color){255, 65, 45, 255})
 
 #define COLOR_HUNDIMIENTO_NARANJA \
-    ((Color){255, 176, 94, 255})
+    ((Color){255, 150, 50, 255})
 
 #define COLOR_HUNDIMIENTO_AMARILLO \
-    ((Color){255, 230, 173, 255})
+    ((Color){255, 245, 190, 255})
 
 /* Informacion visual del barco hundido */
 

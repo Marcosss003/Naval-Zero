@@ -5,10 +5,12 @@
 
 #define MAX_EFECTOS_GRAFICOS 32
 
-#define DURACION_EFECTO_DISPARO 0.25f
-#define DURACION_EFECTO_AGUA 0.65f
-#define DURACION_EFECTO_IMPACTO 0.50f
-#define DURACION_EFECTO_HUNDIMIENTO 1.00f
+/* Duracion de los efectos graficos en segundos */
+
+#define DURACION_EFECTO_DISPARO 0.65f
+#define DURACION_EFECTO_AGUA 1.30f
+#define DURACION_EFECTO_IMPACTO 1.20f
+#define DURACION_EFECTO_HUNDIMIENTO 2.00f
 
 /* Tipos de efectos graficos */
 

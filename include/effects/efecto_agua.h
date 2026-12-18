@@ -4,20 +4,31 @@
 #include "raylib.h"
 #include "effects/efectos_graficos.h"
 
-#define NUM_ONDAS_AGUA 3
-#define NUM_PARTICULAS_AGUA 8
+/* Configuracion de ondas y salpicaduras */
+
+#define NUM_ONDAS_AGUA 4
+#define NUM_PARTICULAS_AGUA 16
+
+/* Dimensiones de las ondas expansivas */
 
 #define RADIO_MINIMO_AGUA 4.0f
-#define RADIO_MAXIMO_AGUA 48.0f
+#define RADIO_MAXIMO_AGUA 60.0f
 
-#define RETRASO_ONDAS_AGUA 0.16f
-#define DISTANCIA_PARTICULAS_AGUA 32.0f
+/* Separacion temporal relativa entre ondas */
+
+#define RETRASO_ONDAS_AGUA 0.14f
+
+/* Distancia maxima de las salpicaduras */
+
+#define DISTANCIA_PARTICULAS_AGUA 44.0f
+
+/* Colores del efecto de agua */
 
 #define COLOR_EFECTO_AGUA \
-    ((Color){120, 185, 230, 255})
+    ((Color){100, 195, 255, 255})
 
 #define COLOR_SALPICADURA_AGUA \
-    ((Color){181, 229, 220, 255})
+    ((Color){200, 240, 255, 255})
 
 /* Calcular las propiedades de las ondas */
 

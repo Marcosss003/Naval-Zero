@@ -5,26 +5,38 @@
 #include "effects/efectos_graficos.h"
 #include "effects/particulas_graficas.h"
 
-#define NUM_PARTICULAS_IMPACTO 24
+/* Cantidad de particulas de la explosion */
 
-#define VELOCIDAD_MINIMA_IMPACTO 45.0f
-#define VELOCIDAD_MAXIMA_IMPACTO 110.0f
+#define NUM_PARTICULAS_IMPACTO 40
 
-#define RADIO_MINIMO_PARTICULA_IMPACTO 1.5f
-#define RADIO_MAXIMO_PARTICULA_IMPACTO 3.5f
+/* Velocidad de desplazamiento de las particulas */
 
-#define ACELERACION_IMPACTO 35.0f
+#define VELOCIDAD_MINIMA_IMPACTO 30.0f
+#define VELOCIDAD_MAXIMA_IMPACTO 80.0f
 
-#define RADIO_MAXIMO_ONDA_IMPACTO 38.0f
+/* Dimensiones de las particulas */
+
+#define RADIO_MINIMO_PARTICULA_IMPACTO 2.0f
+#define RADIO_MAXIMO_PARTICULA_IMPACTO 4.5f
+
+/* Aceleracion vertical */
+
+#define ACELERACION_IMPACTO 20.0f
+
+/* Dimension maxima de la onda expansiva */
+
+#define RADIO_MAXIMO_ONDA_IMPACTO 55.0f
+
+/* Paleta de colores de la explosion */
 
 #define COLOR_IMPACTO_ROJO \
-    ((Color){241, 109, 86, 255})
+    ((Color){255, 90, 65, 255})
 
 #define COLOR_IMPACTO_NARANJA \
-    ((Color){255, 176, 94, 255})
+    ((Color){255, 165, 65, 255})
 
 #define COLOR_IMPACTO_AMARILLO \
-    ((Color){255, 230, 173, 255})
+    ((Color){255, 240, 180, 255})
 
 /* Obtener propiedades de la explosion */
 
